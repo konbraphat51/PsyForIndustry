@@ -16,8 +16,7 @@ defineProps<{ label: 'A' | 'B'; text: string }>();
       <rect x="14" y="46" :width="label === 'A' ? 50 : 78" height="12" rx="4" :fill="label === 'A' ? '#1f5fbf' : '#b45309'" />
     </svg>
     <figcaption>
-      <strong>{{ t(`variant.${label}`) }}</strong
-      >{{ t('punct.colon') }}{{ text }}
+      <strong>{{ t(`variant.${label}`) }}</strong>{{ t('punct.colon') }}{{ text }}
     </figcaption>
   </figure>
 </template>

@@ -1,0 +1,61 @@
+# アーキテクチャ
+
+[English](Architecture.md)
+
+## レイヤー
+
+| フォルダ         | 責務                                                              |
+| ---------------- | ----------------------------------------------------------------- |
+| `src/Views`      | ルートごとのページ。表示と配線のみ                                |
+| `src/Components` | 再利用する小さな部品（バッジ、出典、モックUI、言語切替）          |
+| `src/Logic`      | 純粋な採点関数。Vitest でテスト                                   |
+| `src/Crowd`      | `CrowdProvider` インターフェースと、シード付きの `SimulatedCrowd` |
+| `src/Data`       | 内容：事例・メモ・デザイン案（日英）                              |
+| `src/Store`      | localStorage と同期するリアクティブな進捗                         |
+| `src/I18n`       | 現在の言語、メッセージ（`MessagesEn`・`MessagesJa`）、`t()`       |
+
+## クラス図
+
+[English 版](Architecture.md#class-diagram) の図と同じです（Mermaid）。`CrowdProvider` を実装した `SimulatedCrowd` を `Crowd/CrowdFactory.ts` で差し替えると、本物の集計に置き換えられます。
+
+```mermaid
+classDiagram
+  class CrowdProvider {
+    <<interface>>
+    +getPredictions(caseId) Promise~Prediction[]~
+    +getDetectionRate() Promise~number~
+  }
+  class SimulatedCrowd
+  CrowdProvider <|.. SimulatedCrowd
+  Stage1View ..> CrowdProvider
+  Stage1View ..> Stage1Score
+  Stage2View ..> Stage2
+  Stage3View ..> DebugScore
+  Stage1View ..> Progress
+  Stage2View ..> Progress
+  Stage3View ..> Progress
+  SummaryView ..> Progress
+  Translate ..> Locale
+```
+
+## シーケンス：ステージ 2（選択盲）
+
+```mermaid
+sequenceDiagram
+  actor User as 利用者
+  participant View as Stage2View
+  participant Logic as Stage2
+  participant Store as Progress
+  User->>View: フェーズ1：8組それぞれで好きな案を選ぶ
+  View->>Logic: planSwaps(組, 3, 2, シード付き乱数)
+  Logic-->>View: 3組（うち2組を入れ替え）
+  User->>View: フェーズ2：理由を書く（入れ替え組は別の案が「選んだ案」として表示）
+  User->>View: フェーズ3：組ごとに「入れ替わっていたか」に答える
+  View->>Logic: scoreDetection(試行, 回答)
+  View-->>User: 種明かし（シミュレーションの検出率・出典）
+  View->>Store: 各ステップを保存
+```
+
+## 多言語化
+
+UI 文言は `src/I18n/MessagesEn.ts`（原文）と `MessagesJa.ts`（全キーを持つことを型で保証）にあります。内容データは `LocalizedText`（`{ en, ja }`）と `localize()` を使います。選択した言語は localStorage に保存されます。言語を足すには、`LOCALES` の拡張、カタログの追加、各 `LocalizedText` への値の追加を行います。

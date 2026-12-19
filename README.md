@@ -1,87 +1,66 @@
-# Psy4Industry（プロトタイプ）
+# Psy4Industry
 
-社会人向けリカレント教育ツール「Psy4Industry」の、ブラウザで動くデモです。「売れそう」「使いやすいはず」という判断を、安く速く確かめる習慣を身につけるための半日ワークショップ教材の一部を体験できます。
+[日本語版 (README.ja.md)](README.ja.md)
 
-> **これはプロトタイプです。会場の集計はすべてシミュレーションです。** ダミー事例は架空の会社・架空の数値です。
+Psy4Industry is a browser prototype of a recurring-education tool for working adults. It lets you try, in 5–10 minutes, three parts of a half-day workshop that builds the habit of checking cheaply and quickly whether something will sell or be easy to use.
 
-- ステージ 1：予想ゲーム「どっちが勝った？」
-- ステージ 2：体験「言ったこと vs やったこと」
-- ステージ 3：意思決定メモのデバッグ
-- まとめ：結果、「4 つの問い」カード（印刷可）、JSON ダウンロード
+> **This is a prototype. All crowd figures are simulated.** Only one case (Bing ad headline) is real; the other cases are fictional and badged as demo data.
 
-技術：Vite + Vue 3 + TypeScript、vue-router（ハッシュモード）、Vitest。外部通信・CDN・外部フォントは使いません。結果はブラウザの localStorage にのみ保存されます。
+- Stage 1: prediction game "Which one won?" (you vs. a simulated crowd of 30)
+- Stage 2: choice-blindness experiment "What you said vs. what you did"
+- Stage 3: debugging a decision memo with the four questions (comparison / target / metric / trials)
+- Summary: results, a printable four-questions card, JSON download, reset
 
-## Windows での起動（PowerShell）
+The UI is in English by default and can be switched to Japanese from the header. There is no server, login or external communication; results are kept only in the browser's localStorage.
 
-```powershell
-npm install
-npm run dev      # http://localhost:5173
-npm test         # 単体テスト（Vitest）
-npm run build    # 型チェック + 本番ビルド（dist/）
-npm run preview  # ビルド結果の確認
-```
+Tech stack: Vite + Vue 3 + TypeScript, vue-router (hash mode), Vitest. No UI or state library.
 
-Node.js 20 以上を想定しています。
+## Setup (from `git clone`)
 
-## GitHub Pages への公開
-
-ルーティングはハッシュ方式（`/#/stage1` など）なので、追加のリダイレクト設定は不要です。`base` は環境変数 `VITE_BASE` で指定します（未指定は `./`）。
-
-### 方法 1：GitHub Actions（推奨）
-
-`.github/workflows/deploy.yml` を用意してあります。
-
-1. リポジトリの **Settings → Pages → Build and deployment → Source** を **GitHub Actions** にする。
-2. `main` ブランチに push する。テスト・ビルド・公開が自動で走る。
-3. 公開 URL：`https://konbraphat51.github.io/PsyForIndustry/`
-
-リポジトリ名を変える場合は、`deploy.yml` の `VITE_BASE`（`/<リポジトリ名>/`）も変更してください。
-
-### 方法 2：手動ビルド
+Requirements: Node.js 20+ and [pnpm](https://pnpm.io/).
 
 ```powershell
-$env:VITE_BASE = "/PsyForIndustry/"
-npm run build
+git clone https://github.com/konbraphat51/PsyForIndustry.git
+cd PsyForIndustry
+pnpm install
+pnpm dev        # http://localhost:5173
 ```
 
-`dist/` の中身を Pages の公開ブランチ等に配置します。
+## Running again
 
-## ダミー事例の差し替え方（`src/data/cases.ts`）
+```powershell
+cd PsyForIndustry
+pnpm dev
+```
 
-`cases` 配列の各要素が 1 事例です。
+Run `pnpm install` again only after `package.json` or `pnpm-lock.yaml` changed.
 
-| フィールド                                   | 内容                                                                                      |
-| -------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `id`                                         | 一意な ID（群衆シミュレーションのシードにも使われる）                                     |
-| `title` / `variantA` / `variantB` / `metric` | 画面に出る説明                                                                            |
-| `winner`                                     | `"A"` / `"B"` / `"none"`                                                                  |
-| `effectPct`                                  | A に対する B の変化（%）。スライダー範囲は ±20                                            |
-| `story`                                      | 答え合わせで出す解説文                                                                    |
-| `source`                                     | 出典文字列。ダミーは `null`                                                               |
-| `verified`                                   | 実在の事例なら `true`、ダミーなら `false`（`false` だと「デモ用ダミー事例」バッジが出る） |
+## Important CLIs
 
-手順：
+| Command             | What it does                            |
+| ------------------- | --------------------------------------- |
+| `pnpm dev`          | Start the dev server                    |
+| `pnpm test`         | Run the unit tests (Vitest)             |
+| `pnpm build`        | Type-check and build into `dist/`       |
+| `pnpm preview`      | Serve the built site locally            |
+| `pnpm format`       | Format everything with Prettier         |
+| `pnpm format:check` | Check formatting without changing files |
 
-1. `cases.ts` の該当要素を編集する、または同じ形の要素を追加・削除する。
-2. `winner` と `effectPct` を整合させる（`none` なら `effectPct` は 0 付近）。
-3. `npm run dev` で表示を確認し、`npm test` を実行する。
+If `pnpm test` fails under Git Bash with "failed to find the current suite", run it from PowerShell.
 
-**注意**：実在の事例を追加する場合は、必ず出典を `source` に記入し、`verified: true` にしてください。実在の企業名を使った架空の結果を作らないでください。
+## Publishing to GitHub Pages
 
-## その他の差し替えポイント
+Routing uses the URL hash (`/#/stage1`), so no redirect configuration is needed. The `base` path comes from the `VITE_BASE` environment variable (default `./`); copy `.env.example` to `.env` to set it locally.
 
-- ツール名・タグライン：`src/config.ts`
-- 意思決定メモ（文・正解バグ・解説）：`src/data/memos.ts`
-- ステージ 2 の UI デザイン案：`src/data/designPairs.ts`（描画は `src/components/DesignMock.vue`）
-- 会場集計：`src/crowd/types.ts` の `CrowdProvider` を実装すれば、`src/crowd/index.ts` で `SimulatedCrowd` から差し替えられます。`SimulatedCrowd` はシード付き乱数で、毎回同じ値を返します。
+1. In the repository, open **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
+2. Push to `main`. [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) runs the tests, builds with `VITE_BASE=/PsyForIndustry/` and publishes.
+3. The site appears at `https://konbraphat51.github.io/PsyForIndustry/`.
 
-## 採点の考え方（ステージ 3）
+If you rename the repository, change `VITE_BASE` in the workflow too. For a manual build: `$env:VITE_BASE = "/PsyForIndustry/"; pnpm build` and publish `dist/`.
 
-- バグ 1 件ごとに「文＋問い」で判定します。比較のバグは、シナリオ 1 では S2 と S3 のどちらに付けても正解です。
-- 文は合っていて問いが違う場合は半分の点を与えます。
-- 問題のない文に付けたタグは誤検出として減点されます。
-- 正答率 ＝（発見数 ＋ 0.5 ×部分点）÷（バグ総数 ＋ 誤検出数）
+## Documentation
 
-## 非目標
+- [Architecture (class and sequence diagrams)](Docs/Architecture.md)
+- [Customizing content: replacing the dummy cases, memos and designs](Docs/CustomizingContent.md)
 
-サーバー、ログイン、実際の集計、事前診断（ステージ 0）、検証プランづくり（ステージ 4）、統計検定は含みません。
+Each document also has a Japanese version (`*.ja.md`).

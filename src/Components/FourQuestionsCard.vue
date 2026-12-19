@@ -8,20 +8,16 @@ import { t } from '../I18n/Translate';
     <h2 id="fq-title" style="margin-top: 0">{{ t('fq.title') }}</h2>
     <ol>
       <li>
-        <strong>{{ t('question.comparison') }}</strong
-        >{{ t('punct.colon') }}{{ t('fq.comparison') }}
+        <strong>{{ t('question.comparison') }}</strong>{{ t('punct.colon') }}{{ t('fq.comparison') }}
       </li>
       <li>
-        <strong>{{ t('question.target') }}</strong
-        >{{ t('punct.colon') }}{{ t('fq.target') }}
+        <strong>{{ t('question.target') }}</strong>{{ t('punct.colon') }}{{ t('fq.target') }}
       </li>
       <li>
-        <strong>{{ t('question.metric') }}</strong
-        >{{ t('punct.colon') }}{{ t('fq.metric') }}
+        <strong>{{ t('question.metric') }}</strong>{{ t('punct.colon') }}{{ t('fq.metric') }}
       </li>
       <li>
-        <strong>{{ t('question.trials') }}</strong
-        >{{ t('punct.colon') }}{{ t('fq.trials') }}
+        <strong>{{ t('question.trials') }}</strong>{{ t('punct.colon') }}{{ t('fq.trials') }}
       </li>
     </ol>
     <p class="muted">{{ t('fq.footer') }}</p>

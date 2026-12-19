@@ -1,6 +1,6 @@
 # CLAUDE.md v1.5.0
 
-Check the newest version in [Gist](https://gist.github.com/konbraphat51/af909a374c59d306c2d2b3fd7788507e) every Monday (Last checked: 2026/12/07). If newer, replace `## User Requests` with the newest document and update the version number, and be careful not to erace `## Claude Notes`. Even if not newer, update the "Last checked" date in this line so that you don't have to make a duplicated fetch. If you noticed it is not updated since last Monday, update.
+Check the newest version in [Gist](https://gist.github.com/konbraphat51/af909a374c59d306c2d2b3fd7788507e) every Monday (Last checked: 2026/12/19). If newer, replace `## User Requests` with the newest document and update the version number, and be careful not to erace `## Claude Notes`. Even if not newer, update the "Last checked" date in this line so that you don't have to make a duplicated fetch. If you noticed it is not updated since last Monday, update.
 
 READ `CLAUDE.local.md` too if exists.
 
@@ -146,3 +146,11 @@ export default {
 ## Claude Notes
 
 =Claude can freely edit below this line. Use this area to share project knowledge throught different chat sessions. Capture conventions, structure, commands, and gotchas so that agents joining later stay consistent with existing decisions.=
+
+- Project: Psy4Industry, a prototype for a university education-tool grant demo (Vue 3 + TypeScript, GitHub Pages, base from `VITE_BASE`). Architecture: `Docs/Architecture.md`.
+- Commands (pnpm): `pnpm dev`, `pnpm test`, `pnpm build`, `pnpm format`. Run `pnpm test` from PowerShell; under Git Bash vitest fails with "failed to find the current suite" (cause unknown).
+- Naming: files and directories are UpperCamelCase (including `Index`-free barrels: use a named file like `Crowd/CrowdFactory.ts`, not `index.ts`, so imports work on case-sensitive systems). Functions are camelCase and start with a verb.
+- i18n: English is the source (`src/I18n/MessagesEn.ts`), Japanese must define every key (`MessagesJa.ts`). Content data uses `LocalizedText` (`{ en, ja }`). Keys ending in `.html` are rendered with `v-html`; never pass user-entered text into them.
+- Domain keys such as `Question` ('comparison' | 'target' | 'metric' | 'trials') are English identifiers; their labels are translated.
+- Only the Bing case is real (`verified: true`, with citations); every other case is fictional and must keep the dummy badge.
+- Do not run Prettier on `CLAUDE.md` (it is synced from the Gist); it is in `.prettierignore`.
