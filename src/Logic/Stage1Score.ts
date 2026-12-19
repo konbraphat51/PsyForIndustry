@@ -32,11 +32,7 @@ export type CaseResult = {
 };
 
 /** Scores one participant's prediction against the truth and the crowd. */
-export function scoreCase(
-  truth: { winner: Winner; effectPct: number },
-  mine: Prediction,
-  crowdPreds: Prediction[],
-): CaseResult {
+export function scoreCase(truth: { winner: Winner; effectPct: number }, mine: Prediction, crowdPreds: Prediction[]): CaseResult {
   const c = summarizeCrowd(crowdPreds);
   return {
     myError: calculateAbsError(mine.effectPct, truth.effectPct),

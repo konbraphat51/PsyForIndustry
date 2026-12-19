@@ -57,9 +57,7 @@ function restart() {
 const mine = computed(() => (current.value ? progress.stage1.answers[current.value.id] : undefined));
 const crowdNow = computed(() => (current.value && crowdPreds[current.value.id] ? summarizeCrowd(crowdPreds[current.value.id]) : null));
 
-const results = computed<CaseResult[]>(() =>
-  cases.filter((c) => progress.stage1.answers[c.id] && crowdPreds[c.id]).map((c) => scoreCase(c, progress.stage1.answers[c.id], crowdPreds[c.id])),
-);
+const results = computed<CaseResult[]>(() => cases.filter((c) => progress.stage1.answers[c.id] && crowdPreds[c.id]).map((c) => scoreCase(c, progress.stage1.answers[c.id], crowdPreds[c.id])));
 const summary = computed(() => summarizeStage1(results.value));
 const f1 = (n: number) => n.toFixed(1);
 </script>
@@ -89,23 +87,40 @@ const f1 = (n: number) => n.toFixed(1);
       </div>
       <h3>{{ t('stage1.q2') }}</h3>
       <input v-model.number="effect" type="range" :min="SLIDER_MIN" :max="SLIDER_MAX" step="1" :aria-label="t('stage1.q2.aria')" />
-      <div class="row" style="justify-content: space-between"><span class="muted">{{ SLIDER_MIN }}%</span><strong>{{ signed(effect) }}</strong><span class="muted">+{{ SLIDER_MAX }}%</span></div>
+      <div class="row" style="justify-content: space-between">
+        <span class="muted">{{ SLIDER_MIN }}%</span><strong>{{ signed(effect) }}</strong
+        ><span class="muted">+{{ SLIDER_MAX }}%</span>
+      </div>
       <h3>{{ t('stage1.q3') }}</h3>
       <div class="row">
         <button v-for="c in [1, 2, 3] as Confidence[]" :key="c" class="choice" :aria-pressed="confidence === c" @click="confidence = c">{{ t(`stage1.conf.${c}`) }}</button>
       </div>
-      <p><button class="primary" :disabled="!canSubmit" @click="submit">{{ t('common.checkAnswer') }}</button></p>
+      <p>
+        <button class="primary" :disabled="!canSubmit" @click="submit">{{ t('common.checkAnswer') }}</button>
+      </p>
     </div>
 
     <div v-else-if="mine" class="card">
       <h3>{{ t('stage1.reveal.title') }}</h3>
       <table>
-        <thead><tr><th></th><th>{{ t('stage1.col.winner') }}</th><th>{{ t('stage1.col.change') }}</th></tr></thead>
+        <thead>
+          <tr>
+            <th></th>
+            <th>{{ t('stage1.col.winner') }}</th>
+            <th>{{ t('stage1.col.change') }}</th>
+          </tr>
+        </thead>
         <tbody>
-          <tr><th>{{ t('stage1.row.truth') }}</th><td>{{ label(current.winner) }}</td><td>{{ signed(current.effectPct) }}</td></tr>
+          <tr>
+            <th>{{ t('stage1.row.truth') }}</th>
+            <td>{{ label(current.winner) }}</td>
+            <td>{{ signed(current.effectPct) }}</td>
+          </tr>
           <tr>
             <th>{{ t('stage1.row.you') }}</th>
-            <td>{{ label(mine.winner) }} <span :class="mine.winner === current.winner ? 'ok' : 'ng'">{{ mine.winner === current.winner ? t('stage1.correct') : t('stage1.wrong') }}</span></td>
+            <td>
+              {{ label(mine.winner) }} <span :class="mine.winner === current.winner ? 'ok' : 'ng'">{{ mine.winner === current.winner ? t('stage1.correct') : t('stage1.wrong') }}</span>
+            </td>
             <td>{{ signed(mine.effectPct) }}{{ t('stage1.error', { value: f1(Math.abs(mine.effectPct - current.effectPct)) }) }}</td>
           </tr>
           <tr v-if="crowdNow">
@@ -128,10 +143,22 @@ const f1 = (n: number) => n.toFixed(1);
       <h2 style="margin-top: 0">{{ t('stage1.compare.title') }} <SimulatedNote /></h2>
       <table>
         <tbody>
-          <tr><th>{{ t('stage1.compare.mine') }}</th><td>{{ t('stage1.compare.unit', { value: f1(summary.myMeanError) }) }}</td></tr>
-          <tr><th>{{ t('stage1.compare.crowd') }}</th><td>{{ t('stage1.compare.unit', { value: f1(summary.crowdMeanError) }) }}</td></tr>
-          <tr><th>{{ t('stage1.compare.individual') }}</th><td>{{ t('stage1.compare.unit', { value: f1(summary.crowdIndividualMeanError) }) }}</td></tr>
-          <tr><th>{{ t('stage1.compare.winners') }}</th><td>{{ summary.winnersCorrect }} / {{ summary.total }}</td></tr>
+          <tr>
+            <th>{{ t('stage1.compare.mine') }}</th>
+            <td>{{ t('stage1.compare.unit', { value: f1(summary.myMeanError) }) }}</td>
+          </tr>
+          <tr>
+            <th>{{ t('stage1.compare.crowd') }}</th>
+            <td>{{ t('stage1.compare.unit', { value: f1(summary.crowdMeanError) }) }}</td>
+          </tr>
+          <tr>
+            <th>{{ t('stage1.compare.individual') }}</th>
+            <td>{{ t('stage1.compare.unit', { value: f1(summary.crowdIndividualMeanError) }) }}</td>
+          </tr>
+          <tr>
+            <th>{{ t('stage1.compare.winners') }}</th>
+            <td>{{ summary.winnersCorrect }} / {{ summary.total }}</td>
+          </tr>
         </tbody>
       </table>
       <p class="ok" v-if="summary.myMeanError <= summary.crowdMeanError">{{ t('stage1.compare.better') }}</p>

@@ -15,8 +15,7 @@ export const cases: Case[] = [
       en: 'In 2012, a Bing employee proposed this change. It was one of hundreds of ideas, had low priority, and sat untouched for more than six months. An engineer implemented it in a few days and A/B tested it: revenue rose 12%, which at the time amounted to over $100 million a year in the US alone. Key user-experience metrics did not get noticeably worse.',
       ja: '2012 年、Bing の社員が出したこの案は、数百ある案の一つとして優先度が低く、半年以上放置されていました。エンジニアが数日で実装して A/B テストしたところ、収益が 12% 増え、当時の米国だけで年 1 億ドル超に相当しました。主要なユーザー体験の指標は大きく悪化しませんでした。',
     },
-    source:
-      'Kohavi & Thomke (2017) "The Surprising Power of Online Experiments", Harvard Business Review／Kohavi, Tang & Xu (2020) Trustworthy Online Controlled Experiments, Ch.1',
+    source: 'Kohavi & Thomke (2017) "The Surprising Power of Online Experiments", Harvard Business Review／Kohavi, Tang & Xu (2020) Trustworthy Online Controlled Experiments, Ch.1',
     verified: true,
   },
   {

@@ -15,12 +15,28 @@ defineProps<{ label: 'A' | 'B'; text: string }>();
       <rect x="44" y="27" :width="label === 'A' ? 40 : 58" height="7" rx="3" fill="#cfd6df" />
       <rect x="14" y="46" :width="label === 'A' ? 50 : 78" height="12" rx="4" :fill="label === 'A' ? '#1f5fbf' : '#b45309'" />
     </svg>
-    <figcaption><strong>{{ t(`variant.${label}`) }}</strong>{{ t('punct.colon') }}{{ text }}</figcaption>
+    <figcaption>
+      <strong>{{ t(`variant.${label}`) }}</strong
+      >{{ t('punct.colon') }}{{ text }}
+    </figcaption>
   </figure>
 </template>
 
 <style scoped>
-.v { margin: 0; border: 1px solid var(--border); border-radius: var(--radius); padding: 8px; background: var(--surface); }
-svg { width: 100%; max-width: 200px; display: block; margin: 0 auto 6px; }
-figcaption { font-size: 0.92rem; }
+.v {
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px;
+  background: var(--surface);
+}
+svg {
+  width: 100%;
+  max-width: 200px;
+  display: block;
+  margin: 0 auto 6px;
+}
+figcaption {
+  font-size: 0.92rem;
+}
 </style>

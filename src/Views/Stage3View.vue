@@ -48,9 +48,7 @@ const allChecked = computed(() => memos.every((m) => progress.stage3.checked[m.i
   <p v-html="t('stage3.intro.html')"></p>
 
   <div class="row" role="tablist">
-    <button v-for="(m, i) in memos" :key="m.id" role="tab" class="choice" :aria-selected="i === memoIdx" :aria-pressed="i === memoIdx" @click="switchMemo(i)">
-      {{ m.level }} {{ localize(m.title) }}<span v-if="progress.stage3.checked[m.id]"> ✔</span>
-    </button>
+    <button v-for="(m, i) in memos" :key="m.id" role="tab" class="choice" :aria-selected="i === memoIdx" :aria-pressed="i === memoIdx" @click="switchMemo(i)">{{ m.level }} {{ localize(m.title) }}<span v-if="progress.stage3.checked[m.id]"> ✔</span></button>
   </div>
 
   <div class="card">
@@ -80,7 +78,9 @@ const allChecked = computed(() => memos.every((m) => progress.stage3.checked[m.i
       </div>
     </div>
 
-    <p v-if="!checked"><button class="primary" @click="check">{{ t('common.checkAnswer') }}</button></p>
+    <p v-if="!checked">
+      <button class="primary" @click="check">{{ t('common.checkAnswer') }}</button>
+    </p>
     <template v-else>
       <h3>{{ t('stage3.result', { score: pct(result.score) }) }}</h3>
       <ul class="muted">
@@ -98,13 +98,46 @@ const allChecked = computed(() => memos.every((m) => progress.stage3.checked[m.i
 </template>
 
 <style scoped>
-.sent { margin: 8px 0; }
-.s-btn { width: 100%; text-align: left; justify-content: flex-start; flex-wrap: wrap; border-color: var(--border); color: var(--text); padding: 8px 12px; height: auto; }
-.s-btn.flagged { border-color: var(--warn); background: #fff7e0; }
-.s-btn.active { border-color: var(--primary); }
-.sid { font-weight: 700; color: var(--muted); }
-.stext { flex: 1 1 200px; }
-.mine { font-size: 0.85rem; color: var(--warn); font-weight: 700; }
-.tagrow { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 0 0 8px; }
-.verdict { padding: 4px 0 0 12px; font-size: 0.92rem; }
+.sent {
+  margin: 8px 0;
+}
+.s-btn {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  border-color: var(--border);
+  color: var(--text);
+  padding: 8px 12px;
+  height: auto;
+}
+.s-btn.flagged {
+  border-color: var(--warn);
+  background: #fff7e0;
+}
+.s-btn.active {
+  border-color: var(--primary);
+}
+.sid {
+  font-weight: 700;
+  color: var(--muted);
+}
+.stext {
+  flex: 1 1 200px;
+}
+.mine {
+  font-size: 0.85rem;
+  color: var(--warn);
+  font-weight: 700;
+}
+.tagrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 0 0 8px;
+}
+.verdict {
+  padding: 4px 0 0 12px;
+  font-size: 0.92rem;
+}
 </style>

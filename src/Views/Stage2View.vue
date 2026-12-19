@@ -39,7 +39,12 @@ function choose(id: string, c: 'A' | 'B') {
   } else {
     // Seeded by the choices so a reload reproduces the same plan.
     const seed = designPairs.reduce((a, p) => a * 3 + (s2.choices[p.id] === 'A' ? 1 : 2), 7);
-    s2.plan = planSwaps(designPairs.map((p) => p.id), 3, 2, createMulberry32(seed));
+    s2.plan = planSwaps(
+      designPairs.map((p) => p.id),
+      3,
+      2,
+      createMulberry32(seed),
+    );
     trialIdx.value = 0;
     s2.phase = 2;
   }
@@ -77,11 +82,7 @@ function restart() {
   trialIdx.value = 0;
   detectionRate.value = null;
 }
-const sources = [
-  'Johansson, Hall, Sikström & Olsson (2005) Science 310:116–119',
-  'Hall, Johansson & Strandberg (2012) PLoS ONE 7(9): e45457',
-  'Nisbett & Wilson (1977) Psychological Review 84:231–259',
-];
+const sources = ['Johansson, Hall, Sikström & Olsson (2005) Science 310:116–119', 'Hall, Johansson & Strandberg (2012) PLoS ONE 7(9): e45457', 'Nisbett & Wilson (1977) Psychological Review 84:231–259'];
 </script>
 
 <template>
@@ -127,9 +128,13 @@ const sources = [
           <DesignMock :spec="pairOf(trial.pairId)[otherKey]" />
         </div>
       </div>
-      <label for="reason"><p>{{ t('stage2.reason.label') }}</p></label>
+      <label for="reason"
+        ><p>{{ t('stage2.reason.label') }}</p></label
+      >
       <textarea id="reason" v-model="draft" :placeholder="t('stage2.reason.placeholder')"></textarea>
-      <p><button class="primary" :disabled="!draft.trim()" @click="submitReason">{{ t('common.next') }}</button></p>
+      <p>
+        <button class="primary" :disabled="!draft.trim()" @click="submitReason">{{ t('common.next') }}</button>
+      </p>
     </div>
   </template>
 
@@ -154,13 +159,25 @@ const sources = [
       <h2 style="margin-top: 0">{{ t('stage2.reveal.title') }}</h2>
       <p v-html="t('stage2.reveal.body.html', { n: s2.plan!.length, swaps: result.swaps, detected: result.detected })"></p>
       <table>
-        <thead><tr><th>{{ t('stage2.reveal.col.pair') }}</th><th>{{ t('stage2.reveal.col.swap') }}</th><th>{{ t('stage2.reveal.col.reason') }}</th><th>{{ t('stage2.reveal.col.noticed') }}</th></tr></thead>
+        <thead>
+          <tr>
+            <th>{{ t('stage2.reveal.col.pair') }}</th>
+            <th>{{ t('stage2.reveal.col.swap') }}</th>
+            <th>{{ t('stage2.reveal.col.reason') }}</th>
+            <th>{{ t('stage2.reveal.col.noticed') }}</th>
+          </tr>
+        </thead>
         <tbody>
           <tr v-for="tr in s2.plan!" :key="tr.pairId">
             <td>{{ localize(pairOf(tr.pairId).hint) }}</td>
-            <td><strong>{{ tr.swapped ? t('stage2.reveal.swapYes') : t('stage2.reveal.swapNo') }}</strong></td>
+            <td>
+              <strong>{{ tr.swapped ? t('stage2.reveal.swapYes') : t('stage2.reveal.swapNo') }}</strong>
+            </td>
             <td>{{ s2.reasons[tr.pairId] }}</td>
-            <td>{{ s2.noticed[tr.pairId] ? t('stage2.reveal.saidSwapped') : t('stage2.reveal.saidNotSwapped') }}<span v-if="tr.swapped">{{ s2.noticed[tr.pairId] ? t('stage2.reveal.noticed') : t('stage2.reveal.missed') }}</span><span v-else-if="s2.noticed[tr.pairId]">{{ t('stage2.reveal.mistaken') }}</span></td>
+            <td>
+              {{ s2.noticed[tr.pairId] ? t('stage2.reveal.saidSwapped') : t('stage2.reveal.saidNotSwapped') }}<span v-if="tr.swapped">{{ s2.noticed[tr.pairId] ? t('stage2.reveal.noticed') : t('stage2.reveal.missed') }}</span
+              ><span v-else-if="s2.noticed[tr.pairId]">{{ t('stage2.reveal.mistaken') }}</span>
+            </td>
           </tr>
         </tbody>
       </table>

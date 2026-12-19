@@ -95,7 +95,7 @@ export const messagesEn = {
   'stage1.lessons.title': 'Takeaways',
   'stage1.lessons.1': 'The average of a group is usually closer than an individual guess.',
   'stage1.lessons.2': 'Experience and job title say little about how well someone predicts.',
-  'stage1.lessons.3': 'Trust test results rather than the highest-paid person\'s opinion (HiPPO).',
+  'stage1.lessons.3': "Trust test results rather than the highest-paid person's opinion (HiPPO).",
   'stage1.toStage2': 'To stage 2',
   'stage1.dvSource': 'DellaVigna & Pope (2018) "Predicting Experimental Results: Who Knows What?" Journal of Political Economy',
 

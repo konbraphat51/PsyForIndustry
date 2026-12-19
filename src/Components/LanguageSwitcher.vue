@@ -13,5 +13,8 @@ const names = { en: 'English', ja: '日本語' } as const;
 </template>
 
 <style scoped>
-.lang { display: flex; gap: 6px; }
+.lang {
+  display: flex;
+  gap: 6px;
+}
 </style>

@@ -62,7 +62,7 @@ export const memos: Memo[] = [
     title: { en: 'Adopting the new package design', ja: '新パッケージデザインの採用' },
     level: '☆☆',
     sentences: [
-      { id: 'T1', text: { en: 'We compared design A and design B for the new product\'s package.', ja: '新商品のパッケージについて、A 案と B 案を比較した。' } },
+      { id: 'T1', text: { en: "We compared design A and design B for the new product's package.", ja: '新商品のパッケージについて、A 案と B 案を比較した。' } },
       { id: 'T2', text: { en: 'We showed both designs to 50 visitors at an industry trade-show booth, and 62% said "I would rather have design B".', ja: '業界展示会のブースで来場者 50 名に両案を見せたところ、62% が「B 案の方が欲しい」と答えた。' } },
       { id: 'T3', text: { en: 'In addition, we trial-sold design B for one week at one directly operated store.', ja: 'さらに、直営店 1 店舗で 1 週間、B 案を試験販売した。' } },
       { id: 'T4', text: { en: 'Design B was placed on a shelf at eye level next to our best sellers, while design A stayed on the lower shelf as before.', ja: 'B 案は売れ筋商品と同じ目線の高さの棚に、A 案は従来どおり下段に置いた。' } },

@@ -3,4 +3,6 @@
 import { t } from '../I18n/Translate';
 </script>
 
-<template><span class="badge dummy">{{ t('badge.dummy') }}</span></template>
+<template>
+  <span class="badge dummy">{{ t('badge.dummy') }}</span>
+</template>

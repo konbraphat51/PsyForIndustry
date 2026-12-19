@@ -63,17 +63,23 @@ function reset() {
         <tr>
           <th>{{ t('summary.s1.label') }}</th>
           <td v-if="s1">{{ t('summary.s1.value', { error: f1(s1.meanError), winners: s1.winners, total: cases.length }) }}</td>
-          <td v-else>{{ t('summary.incomplete') }} <RouterLink to="/stage1">{{ t('summary.doIt') }}</RouterLink></td>
+          <td v-else>
+            {{ t('summary.incomplete') }} <RouterLink to="/stage1">{{ t('summary.doIt') }}</RouterLink>
+          </td>
         </tr>
         <tr>
           <th>{{ t('summary.s2.label') }}</th>
           <td v-if="s2">{{ t('summary.s2.value', { detected: s2.detected, swaps: s2.swaps }) }}</td>
-          <td v-else>{{ t('summary.incomplete') }} <RouterLink to="/stage2">{{ t('summary.doIt') }}</RouterLink></td>
+          <td v-else>
+            {{ t('summary.incomplete') }} <RouterLink to="/stage2">{{ t('summary.doIt') }}</RouterLink>
+          </td>
         </tr>
         <tr>
           <th>{{ t('summary.s3.label') }}</th>
           <td v-if="s3">{{ t('summary.s3.value', { rate: Math.round(s3.rate * 100), done: s3.done, total: memos.length }) }}</td>
-          <td v-else>{{ t('summary.incomplete') }} <RouterLink to="/stage3">{{ t('summary.doIt') }}</RouterLink></td>
+          <td v-else>
+            {{ t('summary.incomplete') }} <RouterLink to="/stage3">{{ t('summary.doIt') }}</RouterLink>
+          </td>
         </tr>
       </tbody>
     </table>
