@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { absError, mean, scoreCase, summarizeCrowd, summarizeStage1 } from './Stage1Score';
+import { calculateAbsError, calculateMean, scoreCase, summarizeCrowd, summarizeStage1 } from './Stage1Score';
 import type { Prediction } from '../Types';
 
 const p = (winner: Prediction['winner'], effectPct: number): Prediction => ({ winner, effectPct, confidence: 2 });
 
 describe('stage1Score', () => {
   it('computes absolute error and mean', () => {
-    expect(absError(-3, 5)).toBe(8);
-    expect(mean([])).toBe(0);
-    expect(mean([2, 4])).toBe(3);
+    expect(calculateAbsError(-3, 5)).toBe(8);
+    expect(calculateMean([])).toBe(0);
+    expect(calculateMean([2, 4])).toBe(3);
   });
 
   it('summarizes the crowd by mean effect and plurality winner', () => {

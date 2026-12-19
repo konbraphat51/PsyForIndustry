@@ -1,27 +1,29 @@
+<!-- Summary: results of every stage, the printable card, JSON export and reset. -->
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import FourQuestionsCard from '../Components/FourQuestionsCard.vue';
 import { cases } from '../Data/Cases';
 import { memos } from '../Data/Memos';
-import { combinedScore, scoreMemo } from '../Logic/DebugScore';
-import { absError, mean } from '../Logic/Stage1Score';
+import { combineScores, scoreMemo } from '../Logic/DebugScore';
+import { calculateAbsError, calculateMean } from '../Logic/Stage1Score';
 import { scoreDetection } from '../Logic/Stage2';
 import { progress, resetAll } from '../Store/Progress';
 import { TOOL_NAME } from '../Config';
+import { t } from '../I18n/Translate';
 
 const router = useRouter();
 
 const s1 = computed(() => {
   const done = cases.filter((c) => progress.stage1.answers[c.id]);
   if (done.length < cases.length) return null;
-  return { meanError: mean(done.map((c) => absError(progress.stage1.answers[c.id].effectPct, c.effectPct))), winners: done.filter((c) => progress.stage1.answers[c.id].winner === c.winner).length };
+  return { meanError: calculateMean(done.map((c) => calculateAbsError(progress.stage1.answers[c.id].effectPct, c.effectPct))), winners: done.filter((c) => progress.stage1.answers[c.id].winner === c.winner).length };
 });
 const s2 = computed(() => (progress.stage2.phase === 'reveal' && progress.stage2.plan ? scoreDetection(progress.stage2.plan, progress.stage2.noticed) : null));
 const s3 = computed(() => {
   const done = memos.filter((m) => progress.stage3.checked[m.id]);
   if (!done.length) return null;
-  return { rate: combinedScore(done.map((m) => scoreMemo(m, progress.stage3.tags[m.id] ?? {}))), done: done.length };
+  return { rate: combineScores(done.map((m) => scoreMemo(m, progress.stage3.tags[m.id] ?? {}))), done: done.length };
 });
 const f1 = (n: number) => n.toFixed(1);
 
@@ -45,7 +47,7 @@ function print() {
   window.print();
 }
 function reset() {
-  if (confirm('保存された結果をすべて消して、最初からやり直します。よろしいですか？')) {
+  if (confirm(t('summary.resetConfirm'))) {
     resetAll();
     router.push('/');
   }
@@ -53,25 +55,25 @@ function reset() {
 </script>
 
 <template>
-  <h1>まとめ</h1>
+  <h1>{{ t('summary.title') }}</h1>
   <div class="card">
-    <h2 style="margin-top: 0">あなたの結果</h2>
+    <h2 style="margin-top: 0">{{ t('summary.yourResults') }}</h2>
     <table>
       <tbody>
         <tr>
-          <th>ステージ 1：予想誤差</th>
-          <td v-if="s1">平均 {{ f1(s1.meanError) }} ポイント（勝者を当てた数 {{ s1.winners }} / {{ cases.length }}）</td>
-          <td v-else>未完了 <RouterLink to="/stage1">取り組む</RouterLink></td>
+          <th>{{ t('summary.s1.label') }}</th>
+          <td v-if="s1">{{ t('summary.s1.value', { error: f1(s1.meanError), winners: s1.winners, total: cases.length }) }}</td>
+          <td v-else>{{ t('summary.incomplete') }} <RouterLink to="/stage1">{{ t('summary.doIt') }}</RouterLink></td>
         </tr>
         <tr>
-          <th>ステージ 2：入れ替えに気づいた数</th>
-          <td v-if="s2">{{ s2.detected }} / {{ s2.swaps }} 組</td>
-          <td v-else>未完了 <RouterLink to="/stage2">取り組む</RouterLink></td>
+          <th>{{ t('summary.s2.label') }}</th>
+          <td v-if="s2">{{ t('summary.s2.value', { detected: s2.detected, swaps: s2.swaps }) }}</td>
+          <td v-else>{{ t('summary.incomplete') }} <RouterLink to="/stage2">{{ t('summary.doIt') }}</RouterLink></td>
         </tr>
         <tr>
-          <th>ステージ 3：デバッグの正答率</th>
-          <td v-if="s3">{{ Math.round(s3.rate * 100) }}%（{{ s3.done }} / {{ memos.length }} メモ）</td>
-          <td v-else>未完了 <RouterLink to="/stage3">取り組む</RouterLink></td>
+          <th>{{ t('summary.s3.label') }}</th>
+          <td v-if="s3">{{ t('summary.s3.value', { rate: Math.round(s3.rate * 100), done: s3.done, total: memos.length }) }}</td>
+          <td v-else>{{ t('summary.incomplete') }} <RouterLink to="/stage3">{{ t('summary.doIt') }}</RouterLink></td>
         </tr>
       </tbody>
     </table>
@@ -80,8 +82,8 @@ function reset() {
   <FourQuestionsCard />
 
   <div class="row no-print">
-    <button class="primary" @click="download">結果を JSON でダウンロード</button>
-    <button @click="print">カードを印刷</button>
-    <button class="quiet" @click="reset">最初からやり直す</button>
+    <button class="primary" @click="download">{{ t('summary.download') }}</button>
+    <button @click="print">{{ t('summary.print') }}</button>
+    <button class="quiet" @click="reset">{{ t('summary.reset') }}</button>
   </div>
 </template>

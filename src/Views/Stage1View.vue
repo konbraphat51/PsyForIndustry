@@ -1,3 +1,4 @@
+<!-- Stage 1: prediction game ("Which one won?") with a comparison to the simulated crowd. -->
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import { cases } from '../Data/Cases';
@@ -5,6 +6,8 @@ import { crowd } from '../Crowd/CrowdFactory';
 import { SLIDER_MAX, SLIDER_MIN } from '../Crowd/SimulatedCrowd';
 import { scoreCase, summarizeCrowd, summarizeStage1, type CaseResult } from '../Logic/Stage1Score';
 import { progress, resetStage } from '../Store/Progress';
+import { localize } from '../I18n/LocalizedText';
+import { t } from '../I18n/Translate';
 import type { Confidence, Prediction, Winner } from '../Types';
 import DummyBadge from '../Components/DummyBadge.vue';
 import SimulatedNote from '../Components/SimulatedNote.vue';
@@ -27,9 +30,8 @@ onMounted(async () => {
 const current = computed(() => cases[idx.value]);
 const finished = computed(() => idx.value >= cases.length);
 const canSubmit = computed(() => winner.value !== null && confidence.value !== null);
-const label = (w: Winner) => (w === 'none' ? '差なし' : `${w} 案`);
+const label = (w: Winner) => t(`variant.${w}`);
 const signed = (n: number) => `${n > 0 ? '+' : ''}${Math.round(n * 10) / 10}%`;
-const confLabel = ['', '低い', 'ふつう', '高い'];
 
 function submit() {
   if (!current.value || !canSubmit.value) return;
@@ -59,95 +61,94 @@ const results = computed<CaseResult[]>(() =>
   cases.filter((c) => progress.stage1.answers[c.id] && crowdPreds[c.id]).map((c) => scoreCase(c, progress.stage1.answers[c.id], crowdPreds[c.id])),
 );
 const summary = computed(() => summarizeStage1(results.value));
-const dvSource = ['DellaVigna & Pope (2018) "Predicting Experimental Results: Who Knows What?" Journal of Political Economy'];
 const f1 = (n: number) => n.toFixed(1);
 </script>
 
 <template>
-  <h1>ステージ 1：どっちが勝った？</h1>
+  <h1>{{ t('stage1.title') }}</h1>
 
   <template v-if="!finished && current">
-    <p class="muted">事例 {{ idx + 1 }} / {{ cases.length }}</p>
+    <p class="muted">{{ t('stage1.caseCount', { n: idx + 1, total: cases.length }) }}</p>
     <div class="card">
       <h2 style="margin-top: 0">
-        {{ current.title }}
+        {{ localize(current.title) }}
         <DummyBadge v-if="!current.verified" />
-        <span v-else class="badge real">実在の事例</span>
+        <span v-else class="badge real">{{ t('badge.real') }}</span>
       </h2>
-      <p class="muted">測る指標：{{ current.metric }}（B 案の A 案に対する変化）</p>
+      <p class="muted">{{ t('stage1.metric', { metric: localize(current.metric) }) }}</p>
       <div class="grid2 stack">
-        <VariantDiagram label="A" :text="current.variantA" />
-        <VariantDiagram label="B" :text="current.variantB" />
+        <VariantDiagram label="A" :text="localize(current.variantA)" />
+        <VariantDiagram label="B" :text="localize(current.variantB)" />
       </div>
     </div>
 
     <div v-if="!revealed" class="card">
-      <h3>① 勝った案は？</h3>
+      <h3>{{ t('stage1.q1') }}</h3>
       <div class="row">
         <button v-for="w in ['A', 'B', 'none'] as Winner[]" :key="w" class="choice" :aria-pressed="winner === w" @click="winner = w">{{ label(w) }}</button>
       </div>
-      <h3>② 変化の大きさ（B が A より何 % 上か）</h3>
-      <input v-model.number="effect" type="range" :min="SLIDER_MIN" :max="SLIDER_MAX" step="1" aria-label="変化の大きさ" />
+      <h3>{{ t('stage1.q2') }}</h3>
+      <input v-model.number="effect" type="range" :min="SLIDER_MIN" :max="SLIDER_MAX" step="1" :aria-label="t('stage1.q2.aria')" />
       <div class="row" style="justify-content: space-between"><span class="muted">{{ SLIDER_MIN }}%</span><strong>{{ signed(effect) }}</strong><span class="muted">+{{ SLIDER_MAX }}%</span></div>
-      <h3>③ 自信度</h3>
+      <h3>{{ t('stage1.q3') }}</h3>
       <div class="row">
-        <button v-for="c in [1, 2, 3] as Confidence[]" :key="c" class="choice" :aria-pressed="confidence === c" @click="confidence = c">{{ confLabel[c] }}</button>
+        <button v-for="c in [1, 2, 3] as Confidence[]" :key="c" class="choice" :aria-pressed="confidence === c" @click="confidence = c">{{ t(`stage1.conf.${c}`) }}</button>
       </div>
-      <p><button class="primary" :disabled="!canSubmit" @click="submit">答え合わせ</button></p>
+      <p><button class="primary" :disabled="!canSubmit" @click="submit">{{ t('common.checkAnswer') }}</button></p>
     </div>
 
     <div v-else-if="mine" class="card">
-      <h3>答え合わせ</h3>
+      <h3>{{ t('stage1.reveal.title') }}</h3>
       <table>
-        <thead><tr><th></th><th>勝った案</th><th>変化</th></tr></thead>
+        <thead><tr><th></th><th>{{ t('stage1.col.winner') }}</th><th>{{ t('stage1.col.change') }}</th></tr></thead>
         <tbody>
-          <tr><th>正解</th><td>{{ label(current.winner) }}</td><td>{{ signed(current.effectPct) }}</td></tr>
+          <tr><th>{{ t('stage1.row.truth') }}</th><td>{{ label(current.winner) }}</td><td>{{ signed(current.effectPct) }}</td></tr>
           <tr>
-            <th>あなた</th>
-            <td>{{ label(mine.winner) }} <span :class="mine.winner === current.winner ? 'ok' : 'ng'">{{ mine.winner === current.winner ? '○ 正解' : '× 不正解' }}</span></td>
-            <td>{{ signed(mine.effectPct) }}（誤差 {{ f1(Math.abs(mine.effectPct - current.effectPct)) }}）</td>
+            <th>{{ t('stage1.row.you') }}</th>
+            <td>{{ label(mine.winner) }} <span :class="mine.winner === current.winner ? 'ok' : 'ng'">{{ mine.winner === current.winner ? t('stage1.correct') : t('stage1.wrong') }}</span></td>
+            <td>{{ signed(mine.effectPct) }}{{ t('stage1.error', { value: f1(Math.abs(mine.effectPct - current.effectPct)) }) }}</td>
           </tr>
           <tr v-if="crowdNow">
-            <th>会場平均 <SimulatedNote /></th>
+            <th>{{ t('stage1.row.crowd') }} <SimulatedNote /></th>
             <td>{{ label(crowdNow.winner) }}</td>
-            <td>{{ signed(crowdNow.meanEffect) }}（誤差 {{ f1(Math.abs(crowdNow.meanEffect - current.effectPct)) }}）</td>
+            <td>{{ signed(crowdNow.meanEffect) }}{{ t('stage1.error', { value: f1(Math.abs(crowdNow.meanEffect - current.effectPct)) }) }}</td>
           </tr>
         </tbody>
       </table>
-      <p class="muted">会場平均は、シミュレーションで生成した 30 人分の予想の平均です。</p>
-      <p>{{ current.story }}</p>
+      <p class="muted">{{ t('stage1.crowdNote') }}</p>
+      <p>{{ localize(current.story) }}</p>
       <SourceList v-if="current.source" :items="[current.source]" />
-      <p v-else class="muted">※ デモ用の架空データのため、出典はありません。</p>
-      <button class="primary" @click="next">{{ idx + 1 < cases.length ? '次の事例へ' : '結果を見る' }}</button>
+      <p v-else class="muted">{{ t('stage1.noSource') }}</p>
+      <button class="primary" @click="next">{{ idx + 1 < cases.length ? t('stage1.nextCase') : t('stage1.seeResults') }}</button>
     </div>
   </template>
 
   <template v-else>
     <div class="card">
-      <h2 style="margin-top: 0">あなたと会場平均の比較 <SimulatedNote /></h2>
+      <h2 style="margin-top: 0">{{ t('stage1.compare.title') }} <SimulatedNote /></h2>
       <table>
         <tbody>
-          <tr><th>あなたの平均誤差</th><td>{{ f1(summary.myMeanError) }} ポイント</td></tr>
-          <tr><th>会場平均の誤差</th><td>{{ f1(summary.crowdMeanError) }} ポイント</td></tr>
-          <tr><th>会場の個人の平均誤差</th><td>{{ f1(summary.crowdIndividualMeanError) }} ポイント</td></tr>
-          <tr><th>勝者を当てた数</th><td>{{ summary.winnersCorrect }} / {{ summary.total }}</td></tr>
+          <tr><th>{{ t('stage1.compare.mine') }}</th><td>{{ t('stage1.compare.unit', { value: f1(summary.myMeanError) }) }}</td></tr>
+          <tr><th>{{ t('stage1.compare.crowd') }}</th><td>{{ t('stage1.compare.unit', { value: f1(summary.crowdMeanError) }) }}</td></tr>
+          <tr><th>{{ t('stage1.compare.individual') }}</th><td>{{ t('stage1.compare.unit', { value: f1(summary.crowdIndividualMeanError) }) }}</td></tr>
+          <tr><th>{{ t('stage1.compare.winners') }}</th><td>{{ summary.winnersCorrect }} / {{ summary.total }}</td></tr>
         </tbody>
       </table>
-      <p class="ok" v-if="summary.myMeanError <= summary.crowdMeanError">あなたは会場平均より当たりました。ただし、これは少数の事例での結果です。</p>
-      <p v-else>会場平均の方が当たりました。これは珍しいことではありません。</p>
+      <p class="ok" v-if="summary.myMeanError <= summary.crowdMeanError">{{ t('stage1.compare.better') }}</p>
+      <p v-else>{{ t('stage1.compare.worse') }}</p>
     </div>
     <div class="card">
-      <h3>解説</h3>
+      <h3>{{ t('stage1.lessons.title') }}</h3>
       <ul>
-        <li>個人の予想より、集団の平均の方が当たりやすい。</li>
-        <li>経験や肩書きは、予想の当たりやすさとあまり関係しない。</li>
-        <li>一番偉い人の意見（HiPPO）より、試した結果を信じる。</li>
+        <li>{{ t('stage1.lessons.1') }}</li>
+        <li>{{ t('stage1.lessons.2') }}</li>
+        <li>{{ t('stage1.lessons.3') }}</li>
       </ul>
-      <SourceList :items="dvSource" />
+      <SourceList :items="[t('stage1.dvSource')]" />
     </div>
     <div class="row">
-      <RouterLink to="/stage2" class="btn primary">ステージ 2 へ</RouterLink>
-      <button @click="restart">このステージをやり直す</button>
+      <RouterLink to="/stage2" class="btn primary">{{ t('stage1.toStage2') }}</RouterLink>
+      <button @click="restart">{{ t('common.retryStage') }}</button>
     </div>
   </template>
 </template>

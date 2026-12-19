@@ -1,15 +1,18 @@
+<!-- Stage 3: tag the flawed sentences of decision memos with the four questions, then grade. -->
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { memos } from '../Data/Memos';
 import { scoreMemo } from '../Logic/DebugScore';
 import { progress } from '../Store/Progress';
+import { localize } from '../I18n/LocalizedText';
+import { t } from '../I18n/Translate';
 import { QUESTIONS, type Memo, type Question } from '../Types';
 
 const memoIdx = ref(0);
 const memo = computed<Memo>(() => memos[memoIdx.value]);
 const open = ref<string | null>(null); // sentence currently being tagged
 
-const icon: Record<Question, string> = { 比較: '⇄', 対象: '◎', 指標: '▤', 回数: '×N' };
+const icon: Record<Question, string> = { comparison: '⇄', target: '◎', metric: '▤', trials: '×N' };
 const tagsOf = (m: Memo) => (progress.stage3.tags[m.id] ??= {});
 const checked = computed(() => !!progress.stage3.checked[memo.value.id]);
 const tags = computed(() => progress.stage3.tags[memo.value.id] ?? {});
@@ -17,11 +20,11 @@ const result = computed(() => scoreMemo(memo.value, tags.value));
 
 function toggleTag(sid: string, q: Question) {
   if (checked.value) return;
-  const t = tagsOf(memo.value);
-  const cur = t[sid] ?? [];
+  const memoTags = tagsOf(memo.value);
+  const cur = memoTags[sid] ?? [];
   const next = cur.includes(q) ? cur.filter((x) => x !== q) : [...cur, q];
-  if (next.length) t[sid] = next;
-  else delete t[sid];
+  if (next.length) memoTags[sid] = next;
+  else delete memoTags[sid];
 }
 function check() {
   progress.stage3.checked[memo.value.id] = true;
@@ -41,57 +44,57 @@ const allChecked = computed(() => memos.every((m) => progress.stage3.checked[m.i
 </script>
 
 <template>
-  <h1>ステージ 3：意思決定メモのデバッグ</h1>
-  <p>メモの中から、判断の根拠として問題のある文をタップし、<strong>4 つの問い</strong>のどれに当たるか選んでください（複数可）。問題のない文はそのままにします。</p>
+  <h1>{{ t('stage3.title') }}</h1>
+  <p v-html="t('stage3.intro.html')"></p>
 
   <div class="row" role="tablist">
     <button v-for="(m, i) in memos" :key="m.id" role="tab" class="choice" :aria-selected="i === memoIdx" :aria-pressed="i === memoIdx" @click="switchMemo(i)">
-      {{ m.level }} {{ m.title }}<span v-if="progress.stage3.checked[m.id]"> ✔</span>
+      {{ m.level }} {{ localize(m.title) }}<span v-if="progress.stage3.checked[m.id]"> ✔</span>
     </button>
   </div>
 
   <div class="card">
-    <h2 style="margin-top: 0">{{ memo.title }}</h2>
+    <h2 style="margin-top: 0">{{ localize(memo.title) }}</h2>
     <div v-for="s in memo.sentences" :key="s.id" class="sent">
       <button class="s-btn" :class="{ flagged: tags[s.id]?.length, active: open === s.id }" :aria-expanded="open === s.id" :disabled="checked" @click="open = open === s.id ? null : s.id">
         <span class="sid">{{ s.id }}</span>
-        <span class="stext">{{ s.text }}</span>
-        <span v-if="tags[s.id]?.length" class="mine">⚑ {{ tags[s.id].join('・') }}</span>
+        <span class="stext">{{ localize(s.text) }}</span>
+        <span v-if="tags[s.id]?.length" class="mine">{{ t('stage3.sentenceFlag', { tags: tags[s.id].map((q) => t(`question.${q}`)).join(' / ') }) }}</span>
       </button>
 
       <div v-if="open === s.id && !checked" class="tagrow">
-        <button v-for="q in QUESTIONS" :key="q" class="choice" :aria-pressed="tags[s.id]?.includes(q)" @click="toggleTag(s.id, q)">{{ icon[q] }} {{ q }}</button>
+        <button v-for="q in QUESTIONS" :key="q" class="choice" :aria-pressed="tags[s.id]?.includes(q)" @click="toggleTag(s.id, q)">{{ icon[q] }} {{ t(`question.${q}`) }}</button>
       </div>
 
       <div v-if="checked" class="verdict">
         <template v-if="bugsOn(s.id).length">
           <div v-for="b in bugsOn(s.id)" :key="b.id">
-            <span v-if="result.hitBugIds.includes(b.id)" class="ok">○ 発見（{{ b.question }}）</span>
-            <span v-else-if="result.partialBugIds.includes(b.id)" class="ng">△ 文は合っているが問いが違う（正解：{{ b.question }}）</span>
-            <span v-else class="ng">× 見落とし（{{ b.question }}）</span>
-            <div class="muted">{{ b.explanation }}</div>
+            <span v-if="result.hitBugIds.includes(b.id)" class="ok">{{ t('stage3.hit', { question: t(`question.${b.question}`) }) }}</span>
+            <span v-else-if="result.partialBugIds.includes(b.id)" class="ng">{{ t('stage3.partial', { question: t(`question.${b.question}`) }) }}</span>
+            <span v-else class="ng">{{ t('stage3.missed', { question: t(`question.${b.question}`) }) }}</span>
+            <div class="muted">{{ localize(b.explanation) }}</div>
           </div>
         </template>
-        <div v-else-if="tags[s.id]?.length" class="ng">× 誤検出：この文自体には問題がありません。</div>
-        <div v-else class="muted">問題なし</div>
+        <div v-else-if="tags[s.id]?.length" class="ng">{{ t('stage3.falsePositive') }}</div>
+        <div v-else class="muted">{{ t('stage3.clean') }}</div>
       </div>
     </div>
 
-    <p v-if="!checked"><button class="primary" @click="check">答え合わせ</button></p>
+    <p v-if="!checked"><button class="primary" @click="check">{{ t('common.checkAnswer') }}</button></p>
     <template v-else>
-      <h3>結果：{{ pct(result.score) }}</h3>
+      <h3>{{ t('stage3.result', { score: pct(result.score) }) }}</h3>
       <ul class="muted">
-        <li>発見 {{ result.hitBugIds.length }} / {{ memo.bugs.length }}、部分点 {{ result.partialBugIds.length }}、見落とし {{ result.missedBugIds.length }}、誤検出 {{ result.falsePositives.length }}</li>
+        <li>{{ t('stage3.counts', { hit: result.hitBugIds.length, bugs: memo.bugs.length, partial: result.partialBugIds.length, missed: result.missedBugIds.length, fp: result.falsePositives.length }) }}</li>
       </ul>
-      <p>{{ memo.note }}</p>
+      <p>{{ localize(memo.note) }}</p>
       <div class="row">
-        <button @click="retry">このメモをやり直す</button>
-        <button v-if="memoIdx + 1 < memos.length" class="primary" @click="switchMemo(memoIdx + 1)">次のメモへ</button>
+        <button @click="retry">{{ t('stage3.retryMemo') }}</button>
+        <button v-if="memoIdx + 1 < memos.length" class="primary" @click="switchMemo(memoIdx + 1)">{{ t('stage3.nextMemo') }}</button>
       </div>
     </template>
   </div>
 
-  <RouterLink v-if="allChecked" to="/summary" class="btn primary">まとめへ</RouterLink>
+  <RouterLink v-if="allChecked" to="/summary" class="btn primary">{{ t('stage3.toSummary') }}</RouterLink>
 </template>
 
 <style scoped>

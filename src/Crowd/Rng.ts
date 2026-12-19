@@ -1,5 +1,7 @@
-// Small deterministic PRNG (mulberry32) so simulated values are reproducible.
-export function mulberry32(seed: number): () => number {
+// Deterministic random helpers so simulated data is reproducible.
+
+/** Creates a small deterministic PRNG (mulberry32) returning values in [0, 1). */
+export function createMulberry32(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -10,7 +12,7 @@ export function mulberry32(seed: number): () => number {
   };
 }
 
-// FNV-1a string hash, used to derive a seed from an id.
+/** Hashes a string with FNV-1a to derive a seed from an id. */
 export function hashString(s: string): number {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) {
@@ -20,8 +22,8 @@ export function hashString(s: string): number {
   return h >>> 0;
 }
 
-// Standard normal sample via Box-Muller.
-export function gaussian(rng: () => number): number {
+/** Draws one standard normal sample via Box-Muller. */
+export function sampleGaussian(rng: () => number): number {
   const u = Math.max(rng(), 1e-12);
   const v = rng();
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);

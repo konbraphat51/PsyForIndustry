@@ -1,38 +1,34 @@
+<!-- Top page: tool overview and entry points to each stage. -->
 <script setup lang="ts">
 import StageCard from '../Components/StageCard.vue';
-import { TOOL_NAME, TOOL_TAGLINE } from '../Config';
+import { TOOL_NAME } from '../Config';
+import { QUESTIONS } from '../Types';
+import { t } from '../I18n/Translate';
 </script>
 
 <template>
   <h1>{{ TOOL_NAME }}</h1>
-  <p>{{ TOOL_TAGLINE }}</p>
-  <p class="muted">所要時間の目安：全体で 5〜10 分（デモ版）。各ステージには単独で入れます。</p>
+  <p>{{ t('home.tagline') }}</p>
+  <p class="muted">{{ t('home.time') }}</p>
 
-  <StageCard no="1" title="予想ゲーム「どっちが勝った？」" to="/stage1" minutes="約 3 分">
-    A 案と B 案、勝つのはどちらか？自分の勘と「会場平均」を比べます。
-  </StageCard>
-  <StageCard no="2" title="体験「言ったこと vs やったこと」" to="/stage2" minutes="約 3 分">
-    好みの選択と、その理由を振り返る体験。最後に必ず種明かしします。
-  </StageCard>
-  <StageCard no="3" title="意思決定メモのデバッグ" to="/stage3" minutes="約 3 分">
-    社内メモの「怪しい文」を探し、4 つの問いのどれに当たるか分類します。
-  </StageCard>
+  <StageCard no="1" :title="t('home.stage1.title')" to="/stage1" :minutes="t('home.stage1.minutes')">{{ t('home.stage1.body') }}</StageCard>
+  <StageCard no="2" :title="t('home.stage2.title')" to="/stage2" :minutes="t('home.stage2.minutes')">{{ t('home.stage2.body') }}</StageCard>
+  <StageCard no="3" :title="t('home.stage3.title')" to="/stage3" :minutes="t('home.stage3.minutes')">{{ t('home.stage3.body') }}</StageCard>
 
   <div class="row" style="margin: 14px 0">
-    <RouterLink to="/stage1" class="btn primary">1 から通しで進める</RouterLink>
-    <RouterLink to="/summary" class="btn">まとめを見る</RouterLink>
+    <RouterLink to="/stage1" class="btn primary">{{ t('home.startAll') }}</RouterLink>
+    <RouterLink to="/summary" class="btn">{{ t('home.viewSummary') }}</RouterLink>
   </div>
 
   <div class="card">
-    <h3>判断の前の 4 つの問い</h3>
+    <h3>{{ t('fq.title') }}</h3>
     <ul>
-      <li><strong>比較</strong>：何と比べたか</li>
-      <li><strong>対象</strong>：誰で試したか</li>
-      <li><strong>指標</strong>：何を測ったか</li>
-      <li><strong>回数</strong>：何回試したか</li>
+      <li v-for="q in QUESTIONS" :key="q">
+        <strong>{{ t(`question.${q}`) }}</strong>{{ t('punct.colon') }}{{ t(`fq.short.${q}`) }}
+      </li>
     </ul>
   </div>
 
-  <StageCard no="0" title="事前診断" planned>本番版で追加予定。</StageCard>
-  <StageCard no="4" title="検証プランづくり" planned>本番版で追加予定。</StageCard>
+  <StageCard no="0" :title="t('home.stage0.title')" planned>{{ t('home.planned') }}</StageCard>
+  <StageCard no="4" :title="t('home.stage4.title')" planned>{{ t('home.planned') }}</StageCard>
 </template>

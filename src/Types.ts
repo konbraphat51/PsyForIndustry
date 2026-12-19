@@ -1,42 +1,54 @@
+// Domain types shared by data, logic, store and views.
+import type { LocalizedText } from './I18n/LocalizedText';
+
+/** Which variant won an experiment (`none` = no meaningful difference). */
 export type Winner = 'A' | 'B' | 'none';
+/** Self-rated confidence, 1 (low) to 3 (high). */
 export type Confidence = 1 | 2 | 3;
 
+/** One case of the Stage 1 prediction game. */
 export type Case = {
   id: string;
-  title: string;
-  variantA: string; // description
-  variantB: string;
-  metric: string; // e.g. "広告収益"
+  title: LocalizedText;
+  variantA: LocalizedText; // description
+  variantB: LocalizedText;
+  metric: LocalizedText; // e.g. "ad revenue"
   winner: Winner;
   effectPct: number; // B relative to A
-  story: string; // reveal text
+  story: LocalizedText; // reveal text
   source: string | null; // citation; null if dummy
   verified: boolean; // false = dummy for demo
 };
 
+/** A single participant's prediction for a case. */
 export type Prediction = {
   winner: Winner;
   effectPct: number;
   confidence: Confidence;
 };
 
-export const QUESTIONS = ['比較', '対象', '指標', '回数'] as const;
+/** The four questions to ask of any decision memo. */
+export const QUESTIONS = ['comparison', 'target', 'metric', 'trials'] as const;
+/** One of the four questions. */
 export type Question = (typeof QUESTIONS)[number];
 
+/** A planted flaw: a question the memo fails to answer. */
 export type MemoBug = {
   id: string;
   sentenceIds: string[]; // the bug counts as found if the tag is on any of these
   question: Question;
-  explanation: string;
+  explanation: LocalizedText;
 };
 
-export type MemoSentence = { id: string; text: string };
+/** One sentence of a memo. */
+export type MemoSentence = { id: string; text: LocalizedText };
 
+/** A decision memo with planted bugs (Stage 3). */
 export type Memo = {
   id: string;
-  title: string;
+  title: LocalizedText;
   level: string;
   sentences: MemoSentence[];
   bugs: MemoBug[];
-  note: string; // extra commentary shown on reveal
+  note: LocalizedText; // extra commentary shown on reveal
 };

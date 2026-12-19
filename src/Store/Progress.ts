@@ -1,8 +1,11 @@
+// Reactive progress store synced to localStorage (no state library).
+
 import { reactive, watch } from 'vue';
 import { STORAGE_KEY } from '../Config';
 import type { Prediction, Question } from '../Types';
 import type { SwapTrial } from '../Logic/Stage2';
 
+/** Everything the participant has done, persisted in localStorage. */
 export type Progress = {
   stage1: { answers: Record<string, Prediction> };
   stage2: {
@@ -19,7 +22,8 @@ export type Progress = {
   };
 };
 
-export function emptyProgress(): Progress {
+/** Creates a blank progress object. */
+export function createEmptyProgress(): Progress {
   return {
     stage1: { answers: {} },
     stage2: { choices: {}, plan: null, reasons: {}, noticed: {}, phase: 'intro', aborted: false },
@@ -27,12 +31,13 @@ export function emptyProgress(): Progress {
   };
 }
 
-function load(): Progress {
+/** Restores progress from localStorage, falling back to a blank one. */
+function loadProgress(): Progress {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      const base = emptyProgress();
+      const base = createEmptyProgress();
       return {
         stage1: { ...base.stage1, ...parsed.stage1 },
         stage2: { ...base.stage2, ...parsed.stage2 },
@@ -42,10 +47,11 @@ function load(): Progress {
   } catch {
     // Corrupted or unavailable storage: start fresh.
   }
-  return emptyProgress();
+  return createEmptyProgress();
 }
 
-export const progress = reactive<Progress>(load());
+/** The reactive progress store, auto-saved on every change. */
+export const progress = reactive<Progress>(loadProgress());
 
 watch(
   progress,
@@ -59,12 +65,14 @@ watch(
   { deep: true },
 );
 
+/** Clears the saved answers of one stage. */
 export function resetStage(stage: 'stage1' | 'stage2' | 'stage3'): void {
-  Object.assign(progress[stage], emptyProgress()[stage]);
+  Object.assign(progress[stage], createEmptyProgress()[stage]);
 }
 
+/** Clears all progress, including localStorage. */
 export function resetAll(): void {
-  Object.assign(progress, emptyProgress());
+  Object.assign(progress, createEmptyProgress());
   try {
     localStorage.removeItem(STORAGE_KEY);
   } catch {

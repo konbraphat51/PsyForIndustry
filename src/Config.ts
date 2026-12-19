@@ -1,4 +1,9 @@
-// Single place for the tool name so it can be changed easily.
+// Tool-wide constants that are not user-visible text.
+
+/** Display name of the tool. */
 export const TOOL_NAME = 'Psy4Industry';
-export const TOOL_TAGLINE = '「売れそう」「使いやすいはず」を、安く速く確かめる習慣をつける半日ワークショップ教材';
+/** localStorage key of the saved progress. */
 export const STORAGE_KEY = 'psy4industry.v1';
+
+/** localStorage key of the chosen UI language. */
+export const LOCALE_STORAGE_KEY = 'psy4industry.locale';

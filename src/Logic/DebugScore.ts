@@ -1,8 +1,11 @@
+// Pure grading for Stage 3 (decision memo debugging).
+
 import type { Memo, Question } from '../Types';
 
-// sentenceId -> tagged questions
+/** Tagged questions per sentence id. */
 export type Tags = Record<string, Question[]>;
 
+/** Grading outcome for one memo. */
 export type DebugResult = {
   hitBugIds: string[];
   partialBugIds: string[]; // right sentence, wrong question (half credit)
@@ -13,6 +16,7 @@ export type DebugResult = {
   score: number; // 0..1
 };
 
+/** Grades tags against planted bugs: hit = 1, right sentence but wrong tag = 0.5, extra tags count as false positives. */
 export function scoreMemo(memo: Memo, tags: Tags): DebugResult {
   const bugSentences = new Set(memo.bugs.flatMap((b) => b.sentenceIds));
   const hit = new Set<string>();
@@ -60,8 +64,8 @@ export function scoreMemo(memo: Memo, tags: Tags): DebugResult {
   };
 }
 
-// Combined accuracy over several memos (0..1).
-export function combinedScore(results: DebugResult[]): number {
+/** Combined accuracy (0..1) over several memos. */
+export function combineScores(results: DebugResult[]): number {
   const n = results.reduce((a, r) => a + r.numerator, 0);
   const d = results.reduce((a, r) => a + r.denominator, 0);
   return d === 0 ? 0 : n / d;

@@ -1,4 +1,7 @@
+<!-- One stage entry on the top page; `planned` marks stages only in the full version. -->
 <script setup lang="ts">
+import { t } from '../I18n/Translate';
+
 defineProps<{ no: string; title: string; to?: string; minutes?: string; planned?: boolean }>();
 </script>
 
@@ -6,10 +9,10 @@ defineProps<{ no: string; title: string; to?: string; minutes?: string; planned?
   <div class="card stage">
     <div class="no">{{ no }}</div>
     <div class="body">
-      <h3>{{ title }} <span v-if="planned" class="badge dummy">本番版で追加予定</span></h3>
+      <h3>{{ title }} <span v-if="planned" class="badge dummy">{{ t('badge.planned') }}</span></h3>
       <div class="muted"><slot /></div>
-      <div v-if="minutes" class="muted">目安：{{ minutes }}</div>
-      <RouterLink v-if="to" :to="to" class="btn primary go">はじめる</RouterLink>
+      <div v-if="minutes" class="muted">{{ t('common.estimate', { minutes }) }}</div>
+      <RouterLink v-if="to" :to="to" class="btn primary go">{{ t('common.start') }}</RouterLink>
     </div>
   </div>
 </template>

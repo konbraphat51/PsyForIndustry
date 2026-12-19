@@ -1,5 +1,8 @@
+// Route table.
+
 import { createRouter, createWebHashHistory } from 'vue-router';
 
+/** Hash-mode router, so no server-side redirect is needed on GitHub Pages. */
 export const router = createRouter({
   history: createWebHashHistory(),
   routes: [
