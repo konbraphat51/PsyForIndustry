@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { memos } from '../data/memos';
-import { scoreMemo } from '../logic/debugScore';
-import { progress } from '../store/progress';
-import { QUESTIONS, type Memo, type Question } from '../types';
+import { memos } from '../Data/Memos';
+import { scoreMemo } from '../Logic/DebugScore';
+import { progress } from '../Store/Progress';
+import { QUESTIONS, type Memo, type Question } from '../Types';
 
 const memoIdx = ref(0);
 const memo = computed<Memo>(() => memos[memoIdx.value]);

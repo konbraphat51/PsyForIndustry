@@ -1,7 +1,7 @@
-import { cases } from '../data/cases';
-import type { Confidence, Prediction, Winner } from '../types';
-import type { CrowdProvider } from './types';
-import { gaussian, hashString, mulberry32 } from './rng';
+import { cases } from '../Data/Cases';
+import type { Confidence, Prediction, Winner } from '../Types';
+import type { CrowdProvider } from './CrowdProvider';
+import { gaussian, hashString, mulberry32 } from './Rng';
 
 export const CROWD_SIZE = 30;
 export const SLIDER_MIN = -20;

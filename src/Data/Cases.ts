@@ -1,4 +1,4 @@
-import type { Case } from '../types';
+import type { Case } from '../Types';
 
 // Only the Bing case is real (verified: true). All others are fictional demo data.
 export const cases: Case[] = [

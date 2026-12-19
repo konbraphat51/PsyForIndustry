@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { TOOL_NAME } from './config';
+import { TOOL_NAME } from './Config';
 </script>
 
 <template>

@@ -1,4 +1,4 @@
-import type { Prediction } from '../types';
+import type { Prediction } from '../Types';
 
 // Swap this interface's implementation for a real aggregation backend later.
 export interface CrowdProvider {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import StageCard from '../components/StageCard.vue';
-import { TOOL_NAME, TOOL_TAGLINE } from '../config';
+import StageCard from '../Components/StageCard.vue';
+import { TOOL_NAME, TOOL_TAGLINE } from '../Config';
 </script>
 
 <template>

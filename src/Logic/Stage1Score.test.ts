@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { absError, mean, scoreCase, summarizeCrowd, summarizeStage1 } from './stage1Score';
-import type { Prediction } from '../types';
+import { absError, mean, scoreCase, summarizeCrowd, summarizeStage1 } from './Stage1Score';
+import type { Prediction } from '../Types';
 
 const p = (winner: Prediction['winner'], effectPct: number): Prediction => ({ winner, effectPct, confidence: 2 });
 

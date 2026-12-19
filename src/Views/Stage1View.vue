@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
-import { cases } from '../data/cases';
-import { crowd } from '../crowd';
-import { SLIDER_MAX, SLIDER_MIN } from '../crowd/SimulatedCrowd';
-import { scoreCase, summarizeCrowd, summarizeStage1, type CaseResult } from '../logic/stage1Score';
-import { progress, resetStage } from '../store/progress';
-import type { Confidence, Prediction, Winner } from '../types';
-import DummyBadge from '../components/DummyBadge.vue';
-import SimulatedNote from '../components/SimulatedNote.vue';
-import SourceList from '../components/SourceList.vue';
-import VariantDiagram from '../components/VariantDiagram.vue';
+import { cases } from '../Data/Cases';
+import { crowd } from '../Crowd/CrowdFactory';
+import { SLIDER_MAX, SLIDER_MIN } from '../Crowd/SimulatedCrowd';
+import { scoreCase, summarizeCrowd, summarizeStage1, type CaseResult } from '../Logic/Stage1Score';
+import { progress, resetStage } from '../Store/Progress';
+import type { Confidence, Prediction, Winner } from '../Types';
+import DummyBadge from '../Components/DummyBadge.vue';
+import SimulatedNote from '../Components/SimulatedNote.vue';
+import SourceList from '../Components/SourceList.vue';
+import VariantDiagram from '../Components/VariantDiagram.vue';
 
 const crowdPreds = reactive<Record<string, Prediction[]>>({});
 const idx = ref(cases.findIndex((c) => !progress.stage1.answers[c.id]));

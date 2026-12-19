@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { designPairs } from '../data/designPairs';
-import DesignMock from '../components/DesignMock.vue';
-import SimulatedNote from '../components/SimulatedNote.vue';
-import SourceList from '../components/SourceList.vue';
-import { mulberry32 } from '../crowd/rng';
-import { crowd } from '../crowd';
-import { planSwaps, scoreDetection } from '../logic/stage2';
-import { progress, resetStage } from '../store/progress';
+import { designPairs } from '../Data/DesignPairs';
+import DesignMock from '../Components/DesignMock.vue';
+import SimulatedNote from '../Components/SimulatedNote.vue';
+import SourceList from '../Components/SourceList.vue';
+import { mulberry32 } from '../Crowd/Rng';
+import { crowd } from '../Crowd/CrowdFactory';
+import { planSwaps, scoreDetection } from '../Logic/Stage2';
+import { progress, resetStage } from '../Store/Progress';
 
 const s2 = progress.stage2;
 const pairIdx = ref(0); // phase 1 pointer

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { baseSpec, type MockSpec } from '../data/designPairs';
+import { baseSpec, type MockSpec } from '../Data/DesignPairs';
 
 const props = defineProps<{ spec: Partial<MockSpec> }>();
 const s = computed<MockSpec>(() => ({ ...baseSpec, ...props.spec }));

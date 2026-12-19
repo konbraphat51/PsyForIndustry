@@ -1,4 +1,4 @@
-import type { Memo } from '../types';
+import type { Memo } from '../Types';
 
 export const memos: Memo[] = [
   {

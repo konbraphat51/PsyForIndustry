@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
-import FourQuestionsCard from '../components/FourQuestionsCard.vue';
-import { cases } from '../data/cases';
-import { memos } from '../data/memos';
-import { combinedScore, scoreMemo } from '../logic/debugScore';
-import { absError, mean } from '../logic/stage1Score';
-import { scoreDetection } from '../logic/stage2';
-import { progress, resetAll } from '../store/progress';
-import { TOOL_NAME } from '../config';
+import FourQuestionsCard from '../Components/FourQuestionsCard.vue';
+import { cases } from '../Data/Cases';
+import { memos } from '../Data/Memos';
+import { combinedScore, scoreMemo } from '../Logic/DebugScore';
+import { absError, mean } from '../Logic/Stage1Score';
+import { scoreDetection } from '../Logic/Stage2';
+import { progress, resetAll } from '../Store/Progress';
+import { TOOL_NAME } from '../Config';
 
 const router = useRouter();
 

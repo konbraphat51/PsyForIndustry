@@ -1,7 +1,7 @@
 import { reactive, watch } from 'vue';
-import { STORAGE_KEY } from '../config';
-import type { Prediction, Question } from '../types';
-import type { SwapTrial } from '../logic/stage2';
+import { STORAGE_KEY } from '../Config';
+import type { Prediction, Question } from '../Types';
+import type { SwapTrial } from '../Logic/Stage2';
 
 export type Progress = {
   stage1: { answers: Record<string, Prediction> };

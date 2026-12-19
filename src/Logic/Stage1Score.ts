@@ -1,4 +1,4 @@
-import type { Prediction, Winner } from '../types';
+import type { Prediction, Winner } from '../Types';
 
 export function absError(predicted: number, actual: number): number {
   return Math.abs(predicted - actual);

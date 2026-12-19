@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { planSwaps, scoreDetection } from './stage2';
-import { mulberry32 } from '../crowd/rng';
+import { planSwaps, scoreDetection } from './Stage2';
+import { mulberry32 } from '../Crowd/Rng';
 
 describe('stage2', () => {
   const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];

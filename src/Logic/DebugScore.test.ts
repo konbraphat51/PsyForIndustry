@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { combinedScore, scoreMemo } from './debugScore';
-import { memos } from '../data/memos';
+import { combinedScore, scoreMemo } from './DebugScore';
+import { memos } from '../Data/Memos';
 
 const chat = memos[0];
 

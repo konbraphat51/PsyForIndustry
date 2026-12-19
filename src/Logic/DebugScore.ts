@@ -1,4 +1,4 @@
-import type { Memo, Question } from '../types';
+import type { Memo, Question } from '../Types';
 
 // sentenceId -> tagged questions
 export type Tags = Record<string, Question[]>;
