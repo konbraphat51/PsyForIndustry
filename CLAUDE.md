@@ -1,154 +1,148 @@
-# Claude Code 作成プロンプト：判断検証ワークショップ・プロトタイプ
+# CLAUDE.md v1.5.0
 
-以下をそのまま Claude Code に渡してください。`{{TOOL_NAME}}` は仮称なので、決まったら置換してください。
+Check the newest version in [Gist](https://gist.github.com/konbraphat51/af909a374c59d306c2d2b3fd7788507e) every Monday (Last checked: 2026/12/07). If newer, replace `## User Requests` with the newest document and update the version number, and be careful not to erace `## Claude Notes`. Even if not newer, update the "Last checked" date in this line so that you don't have to make a duplicated fetch. If you noticed it is not updated since last Monday, update.
 
----
+READ `CLAUDE.local.md` too if exists.
 
-## 依頼
+## User Requests
 
-社会人向けリカレント教育ツール「{{TOOL_NAME}}」の**ブラウザで動くプロトタイプ**を作ってください。
-これは大学の教育ツール開発プログラムへの申請書でアピールするためのデモです。完成版ではありません。審査員（理工系の大学教員）が URL を開き、5〜10 分で主要な体験を一通り試せることがゴールです。
+- To memorize repository-shared memory for every contributors, use the area of the bottom of this `CLAUDE.md` file
+  - To memorize local-or-user-specific memory, write in `CLAUDE.local.md` file and gitignore it.
+- Write SOLID, readable, and maintainable code
+- Put system documents in `/Docs/`, research notes (if user ordered you to research) in `/ResearchNotes/`
+- Write comments in English
+  - Comments should be concise. Should be only single line per topic.
+    - There is NO need to leave comments for each code update.
+      - ex: "This code is left because of..."
+      - ex: "This code is deleted because of..."
+    - Be aware if the code readers would prefer to read your comments, or it is just noise for them.
+  - Write comments for the responsibility of the file itself at the top
+  - Write comments for each public class/method/variable
+    - If Python, write in docstring format
+    - If C#, write in XML format
+    - If TypeScript, write in TSDoc format
 
-### ツールのコンセプト
+```python:sample.py
+def transcribe(
+    self,
+    all_pages: list[Image],
+    blocker_result: BlockerResult,
+) -> TranscriptionResult:
+    """Transcribes every TEXT block of blocker_result, cropped from all_pages.
 
-企業の技術者・企画職が「売れそう」「使いやすいはず」という判断を、安く速く確かめる習慣を身につけるための半日ワークショップ教材。統計手法は教えず、次の 3 つを体験させる。
+    Args:
+        all_pages: Every page image, indexed by Block.page_number.
+        blocker_result: The blocks detected by a Blocker, to be transcribed.
+    """
+    transcriptions: list[TranscriptionBlock] = []
 
-1. 自分（と上司）の勘はあまり当たらない
-2. 人が言うことと実際にすることは違う
-3. 判断の前に「4 つの問い」を確認する：
-   - **比較**：何と比べたか（それがなければどうなっていたか）
-   - **対象**：誰で試したか（本当の顧客か）
-   - **指標**：何を測ったか（言葉か、行動か）
-   - **回数**：何回試したか（1 回の偶然ではないか）
+    # for each block...
+    for block in blocker_result.blocks:
+        # ...OCR the block
 
-## スコープ
+        # if the block is not text...
+        if block.block_type != BlockType.TEXT:
+            # ...skip
+            continue
 
-### 作るもの（3 ステージ＋トップ＋まとめ）
+        # image extraction
+        block_image = self._extract_block_image(all_pages[block.page_number], block)
 
-トップから各ステージに直接入れるようにしてください（審査員が途中から見るため）。通しで進むこともできるようにします。
+        # transcribe the block image
+        text = self._ocr_block_image(block_image)
+        transcriptions.append(TranscriptionBlock(block, text))
 
-#### トップ画面
+    return TranscriptionResult(transcriptions)
+```
 
-- ツール名、一行説明、所要時間の目安、3 ステージの概要カード
-- 「これはプロトタイプです。会場の集計はシミュレーションです」という注記を常に見える位置に置く
+- Prepare English and Japanese versions for all documents for humans to read.
+  - Make English version as the primary version, and Japanese version as the secondary version.
+    - ex: `README.md` (English) and `README.ja.md` (Japanese)
+  - Documents only for AI agents does not require Japanese version.
 
-#### ステージ 1：予想ゲーム「どっちが勝った？」
+- For research notes (if ordered), only either language is allowed. Match with the language of the user prompt.
+  - Files in `/ResearchNotes` created by Claude must start from `YYYYMMDD_` prefix.
+- all in-UI text should be in English by default, but support Japanese localization.
+- Everytime updated the code, check all documents and update them if necessary.
+- Debug the frontend by yourself
+- Make granular commits for each unit of implementation. One commit per small, self-contained unit. Do not bundle a whole subsystem into one commit. Commit each unit as soon as its checks pass.
+  - Set Angular Conventional commit message prefixes.
+    - For update in `/ResearchNotes/`, set prefix as `resn:`
+  - You are allowed to run `git commit` without user's permission. But do not `git push` without user's permission.
+    - But if you are in cloud environment (ex: Claude Code Cloud), you are always allowed to push. In this case, you must also create a PR in the GitHub repository.
+- If you use Python
+  - Use `uv` for package management
+  - Enable strict typing
+  - Add appropriate package for better code/quality
+- If you use JavaScript/TypeScript
+  - Use `pnpm` for package management
+  - Add appropriate package for better code/quality
+  - Use Vue for frontend
+    - Granular components are preferred.
+  - Write in Single File Component style, such as
 
-- 1 事例ずつ、A 案と B 案の説明（テキスト＋簡単な図）を表示する
-- プレイヤーが入力するもの：①勝った案（A / B / 差なし）、②変化の大きさ（スライダー、例：-20%〜+20%）、③自信度（3 段階）
-- 答え合わせ画面に並べて表示するもの：正解、自分の予想、「会場平均」の予想
-- 会場平均は `SimulatedCrowd` が生成する 30 人分の予想から計算する。必ず「シミュレーション」と表示すること
-- 全事例が終わったら、自分の誤差と会場平均の誤差を比べる画面を出す。続けて解説を表示する：
-  - 個人の予想より集団の平均が当たりやすい
-  - 経験や肩書きは予想の当たりやすさとあまり関係しない
-  - 一番偉い人の意見（HiPPO）より、試した結果を信じる
-  - 出典表示：DellaVigna & Pope (2018) "Predicting Experimental Results: Who Knows What?" _Journal of Political Economy_
-- 事例データは `src/data/cases.ts` に置き、スキーマは次のとおりとする：
-  ```ts
-  type Case = {
-    id: string;
-    title: string;
-    variantA: string; // description
-    variantB: string;
-    metric: string; // e.g. "広告収益"
-    winner: "A" | "B" | "none";
-    effectPct: number; // B relative to A
-    story: string; // reveal text
-    source: string | null; // citation; null if dummy
-    verified: boolean; // false = dummy for demo
-  };
-  ```
-- **実在の事例は下の 1 件だけ**入れる（`verified: true`）：
-  - Bing の広告見出しの事例。2012 年に社員が、広告のタイトル行に本文 1 行目を結合して長くする案を出した。数百ある案の一つとして優先度は低く、半年以上放置された。エンジニアが数日で実装して A/B テストしたところ、収益が 12% 増え、当時の米国だけで年 1 億ドル超に相当した。主要なユーザー体験の指標は大きく悪化しなかった。
-  - 出典：Kohavi & Thomke (2017) "The Surprising Power of Online Experiments", _Harvard Business Review_。Kohavi, Tang & Xu (2020) _Trustworthy Online Controlled Experiments_, Ch.1
-- 残り 4 件は**架空の会社名・架空の数値によるダミー事例**とし、`verified: false` にする。画面上にも「デモ用ダミー事例」のバッジを出す
-- **重要：実在の企業名を使った事例や、実在するかのような結果を創作しないこと。** ダミーには「勝ったのは意外な方」「差なし」の事例を混ぜ、直感が外れる体験を作る
+```vue
+<template>HTML</template>
+<script>
+export default {
+  name:...
+}
+</script>
+<style scoped></style>
+```
 
-#### ステージ 2：体験「言ったこと vs やったこと」（チョイス・ブラインドネス）
+- Write documents to understand the code architecture. Such as: class diagram, sequence diagram...
+- In `/README.md`, write:
+  - System Name as H1
+  - Easy description of what system does
+  - How to setup from `git clone`
+  - How to run for second time and later
+  - Important CLIs
 
-- 開始画面に「途中にちょっとした仕掛けがあり、最後に必ず種明かしします。いつでも中断できます」と表示し、中断ボタンを置く
-- フェーズ 1：架空アプリの UI デザインを 2 案並べたペアを 8 組出し、好きな方を選ばせる。デザインは React コンポーネントか inline SVG で描く（ボタン配色、カード配置、アイコン有無、余白など）。外部画像は使わない
-- フェーズ 2：「選んだ理由を教えてください」と言って 3 組を再表示し、それぞれ「あなたが選んだ案」として強調表示する。**このうち 2 組は実際には選ばなかった方を示す（入れ替え）**。各組で理由を自由記述させる
-- フェーズ 3：「入れ替わっていた組に気づきましたか？」と組ごとに聞いてから種明かしする。入れ替えた組、本人が書いた理由、気づいたかどうかを並べて表示する
-- 解説：人は自分の選択理由をその場で作り上げることがある。アンケートの「好き」「買いたい」は行動と一致しないことがある。シミュレーションした会場全体の検出率も表示する
-- 出典表示：Johansson, Hall, Sikström & Olsson (2005) _Science_ 310:116–119／Hall, Johansson & Strandberg (2012) _PLoS ONE_ 7(9): e45457／Nisbett & Wilson (1977) _Psychological Review_ 84:231–259
+- If API keys or other enviroment variables, read from `.env`
+  - git ignore `.env`
+  - create `.env.example`
 
-#### ステージ 3：意思決定メモのデバッグ
+- Regarding your response in chat session, be aware with the language the user used as prompt. If the user prompted you in Japanese, make your final chat response in Japanese. If English, English.
 
-- 社内の意思決定メモを文単位でクリックできる形で表示する。プレイヤーは問題のある文を選び、4 つの問い（比較・対象・指標・回数）のどれに当たるかタグを付ける
-- 「答え合わせ」で、正解の文と分類、見落とし、誤検出、各バグの解説を表示する
-- 以下の 2 本を実装する（文面は自然な日本語に整えてよいが、バグの構造は変えないこと）
+- Formatter:
+  - Do not set line legth limit.
+  - Use below:
+    - Prettier for all available languages (Especially for JavaScript/TypeScript, HTML, JSON, YAML, MD)
+      - indent: 2 spaces
+    - Black for Python
+    - Csharpier for C#
 
-**シナリオ 1（☆）：AI チャットサポートの全社展開**
+- If creating or replyinh GitHub issue through `gh` CLI, you must write `> This is written by [YOUR MODEL]` at the top of the message.
 
-> 当社は 4 月に問い合わせ窓口へ AI チャットサポートを導入した。[S1]
-> 4 月の問い合わせ解決率は前月比で 15% 向上した。[S2]
-> 同じ 4 月には FAQ ページの全面改訂も公開している。[S3]
-> 導入前に開発部の社員 10 名に試用してもらったところ、全員が「使いやすい」と回答した。[S4]
-> 以上から、AI チャットサポートの効果は明らかであり、来月から全製品の窓口に展開する。[S5]
+### Naming Conventions
 
-- S2＋S3 → **比較**：同時期に FAQ 改訂があり、効果を切り分けられない。年度の切り替わりで問い合わせの種類も変わりうる
-- S4 → **対象**：開発部員は製品に詳しく、顧客を代表しない
-- S4 → **指標**：「使いやすい」という自己報告であり、解決できたかという行動ではない
-- S2 → **回数**：1 か月 1 回の比較である
-- S1、S5 は問題なし（S5 は結論文なので、上記の問題を引き継いでいることを解説で触れる）
+#### For All Languages
 
-**シナリオ 2（☆☆）：新パッケージデザインの採用**
+- Directory Names: UpperCamelCase
+- File Names: UpperCamelCase
+- Class Names: Must be Noun. Must be postpositive (ex: `AppleGreen`, not `GreenApple`)
+- Function Names: Must be verb. Start from verb (ex: `EatApple()`, not `AppleEater()`)
+- Variable Names: Basically noun, but follow general conventions (ex: `is` for booleans). Make it postpositive when noun.
 
-> 新商品のパッケージについて、A 案と B 案を比較した。[T1]
-> 業界展示会のブースで来場者 50 名に両案を見せたところ、62% が「B 案の方が欲しい」と答えた。[T2]
-> さらに、直営店 1 店舗で 1 週間、B 案を試験販売した。[T3]
-> B 案は売れ筋商品と同じ目線の高さの棚に、A 案は従来どおり下段に置いた。[T4]
-> 試験販売の週は B 案の販売数が A 案を上回った。[T5]
-> したがって B 案を正式採用する。[T6]
+#### For Python
 
-- T2 → **対象**：展示会の来場者は業界関係者で、一般の購買者ではない
-- T2 → **指標**：「欲しい」は言葉であって購買行動ではない
-- T4 → **比較**：棚の位置がそろっておらず、デザインの効果と区別できない
-- T3 → **回数**：1 店舗 1 週間の 1 回だけ
-- T1、T5、T6 は文自体には問題なし
+- Class Names: UpperCamelCase
+- Function Names: snake*case. Privates starts from `*`
+- Variable Names: snake*case. Privates starts from `*`
 
-#### まとめ画面
+#### For C#
 
-- 3 ステージの自分の結果（予想誤差、入れ替えに気づいた数、デバッグの正答率）
-- 「判断の前の 4 つの問い」カード（印刷しやすいレイアウト）
-- 結果を JSON でダウンロードするボタン（研修の効果測定に使う想定）
-- 「最初からやり直す」ボタン（localStorage を消去する）
+- Class Names: UpperCamelCase
+- Function Names: UpperCamelCase
+- Variable Names: lowerCamelCase
+- Property Names: lowerCamelCase
+- Enum Names: UpperCamelCase
 
-### 作らないもの（非目標）
+#### For Rust
 
-- サーバー、ログイン、複数端末の実際の集計（`SimulatedCrowd` で代用する）
-- ステージ 0（事前診断）とステージ 4（検証プランづくり）。トップの概要には「本番版で追加予定」として載せる
-- 統計検定の計算
-- 外部への通信、アクセス解析、外部フォント・CDN（すべてバンドルする）
+- File Name: snake_case
 
-## 技術要件
+## Claude Notes
 
-- Vite + React + TypeScript。スタイルは素の CSS か CSS Modules。UI ライブラリや状態管理ライブラリは原則使わない（追加が必要なら理由を示して先に聞くこと）
-- 開発環境は Windows（PowerShell）。npm scripts で `dev` / `build` / `preview` / `test` が動くこと
-- 静的ビルドを GitHub Pages に置けるようにする（`base` を設定でき、ルーティングは HashRouter 相当にする）
-- 群衆データは次のインターフェース越しに取得し、将来の実集計版に差し替えられるようにする：
-  ```ts
-  interface CrowdProvider {
-    getPredictions(caseId: string): Promise<Prediction[]>;
-    getDetectionRate(): Promise<number>;
-  }
-  ```
-  `SimulatedCrowd` はシード付き乱数で再現可能な値を返すこと
-- 状態はメモリと localStorage に保存する。個人情報は収集しない
-- UI は日本語。スマートフォン幅（375px）でも操作できること。タップ領域は十分に大きく、色だけで情報を伝えないこと
-- **コード中のコメントは英語で書く**
-- スコア計算（予想誤差、デバッグの採点）は純粋関数に分け、Vitest で単体テストを書く
-
-## 進め方
-
-1. まず実装計画（ディレクトリ構成、主要コンポーネント、データ構造）を示し、確認を取ってから実装に入る
-2. ステージ 1 → 2 → 3 → まとめの順に、各ステージが単独で動く状態で区切って進める
-3. 最後に README.md を日本語で書く。Windows での起動方法、ビルド方法、GitHub Pages への公開方法、ダミー事例の差し替え方法（`cases.ts` の編集手順）を含める
-
-## 完了条件
-
-- `npm run build` と `npm test` が通り、TypeScript の型エラーがない
-- 全ステージを通しで最後まで操作でき、各ステージに単独でも入れる
-- ダミー事例とシミュレーション値が、画面上ですべてそれと分かる
-- 実在の事例は Bing の 1 件のみで、出典が表示されている
+=Claude can freely edit below this line. Use this area to share project knowledge throught different chat sessions. Capture conventions, structure, commands, and gotchas so that agents joining later stay consistent with existing decisions.=
