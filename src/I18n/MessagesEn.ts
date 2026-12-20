@@ -12,6 +12,7 @@ export const messagesEn = {
   'mock.title': 'Mini planner',
   'mock.add': '+ Add event',
   'scene.ad': 'Ad',
+  'scene.colorUnknown': 'Colour not published',
   'scene.getApp': 'Get the app',
   'scene.notNow': 'Not now',
   'badge.simulated': 'Simulated',

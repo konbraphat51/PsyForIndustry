@@ -14,6 +14,7 @@ export const messagesJa: Record<MessageKey, string> = {
   'mock.title': 'ミニ予定帳',
   'mock.add': '＋ 予定を追加',
   'scene.ad': '広告',
+  'scene.colorUnknown': '何色かは非公開',
   'scene.getApp': 'アプリを入手',
   'scene.notNow': 'あとで',
   'badge.simulated': 'シミュレーション',
