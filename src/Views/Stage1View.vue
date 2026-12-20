@@ -104,7 +104,7 @@ const f1 = (n: number) => n.toFixed(1);
       </div>
       <h3>{{ t('stage1.q3') }}</h3>
       <div class="row">
-        <button v-for="c in [1, 2, 3] as Confidence[]" :key="c" class="choice" :aria-pressed="confidence === c" @click="confidence = c">{{ t(`stage1.conf.${c}`) }}</button>
+        <button v-for="c in [1, 2, 3] as Confidence[]" :key="c" class="choice" :aria-pressed="confidence === c" @click="confidence = c">{{ t(`confidence.${c}`) }}</button>
       </div>
       <p>
         <button class="primary" :disabled="!canSubmit" @click="submit">{{ t('common.checkAnswer') }}</button>
