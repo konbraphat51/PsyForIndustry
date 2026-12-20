@@ -18,6 +18,18 @@ export type FixMission = { id: 'fix'; bossPlan: Plan; bossSeed: number; maxError
 /** Any mission. */
 export type Mission = HitMission | FoolMission | FixMission;
 
+/** The three missions; numbers chosen from the analysis in `Docs/ManyLabs1Analysis.md` (units: percentage points). */
+export const MISSIONS: { hit: HitMission; fool: FoolMission; fix: FixMission } = {
+  hit: { id: 'hit', effect: 'scales', tolerance: 5 },
+  fool: { id: 'fool', effect: 'reciprocity', goal: 'opposite', factor: 2 },
+  fix: { id: 'fix', bossPlan: { effect: 'allowedforbidden', comparison: 'c2', target: 'all', size: 'allVenues20' }, bossSeed: 1, maxError: 2 },
+};
+
+/** The effect a mission is fixed to. */
+export function findMissionEffect(mission: Mission): EffectId {
+  return mission.id === 'fix' ? mission.bossPlan.effect : mission.effect;
+}
+
 /** True when the estimate is within `tolerance` of the true effect (inclusive). */
 export function judgeHit(run: PlanRun, tolerance: number): boolean {
   return Math.abs(run.estimate - run.breakdown.trueEffect) <= tolerance;
