@@ -9,14 +9,14 @@
 | `src/Views`      | ルートごとのページ。表示と配線のみ                                                          |
 | `src/Components` | 再利用する小さな部品（バッジ、出典、モックUI、言語切替）。`Scenes/` はステージ 1 の事例の図 |
 | `src/Logic`      | 純粋な採点関数。Vitest でテスト                                                             |
-| `src/Crowd`      | `CrowdProvider` インターフェースと、シード付きの `SimulatedCrowd`                           |
+| `src/Crowd`      | `CrowdProvider` インターフェースと、事前定義の値を返す `PresetCrowd`                        |
 | `src/Data`       | 内容：事例・メモ・デザイン案（日英）                                                        |
 | `src/Store`      | localStorage と同期するリアクティブな進捗                                                   |
 | `src/I18n`       | 現在の言語、メッセージ（`MessagesEn`・`MessagesJa`）、`t()`                                 |
 
 ## クラス図
 
-[English 版](Architecture.md#class-diagram) の図と同じです（Mermaid）。`CrowdProvider` を実装した `SimulatedCrowd` を `Crowd/CrowdFactory.ts` で差し替えると、本物の集計に置き換えられます。
+[English 版](Architecture.md#class-diagram) の図と同じです（Mermaid）。`CrowdProvider` を実装した `PresetCrowd` を `Crowd/CrowdFactory.ts` で差し替えると、本物の集計に置き換えられます。
 
 ```mermaid
 classDiagram
@@ -25,8 +25,9 @@ classDiagram
     +getPredictions(caseId) Promise~Prediction[]~
     +getDetectionRate() Promise~number~
   }
-  class SimulatedCrowd
-  CrowdProvider <|.. SimulatedCrowd
+  class PresetCrowd
+  CrowdProvider <|.. PresetCrowd
+  PresetCrowd ..> CrowdPresets : 事例ごとの事前定義の予想
   Stage1View ..> CrowdProvider
   Stage1View ..> Stage1Score
   Stage2View ..> Stage2

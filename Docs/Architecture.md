@@ -9,7 +9,7 @@
 | `src/Views`      | One page per route; only presentation and wiring                                                                 |
 | `src/Components` | Small reusable pieces (badges, source list, mock UI, language switch); `Scenes/` holds the Stage 1 case pictures |
 | `src/Logic`      | Pure scoring functions, covered by Vitest                                                                        |
-| `src/Crowd`      | `CrowdProvider` interface and the seeded `SimulatedCrowd`                                                        |
+| `src/Crowd`      | `CrowdProvider` interface and the predefined-value `PresetCrowd`                                                 |
 | `src/Data`       | Content: cases, memos, design pairs (bilingual)                                                                  |
 | `src/Store`      | Reactive progress synced to localStorage                                                                         |
 | `src/I18n`       | Current locale, message catalogs (`MessagesEn`, `MessagesJa`), `t()`                                             |
@@ -23,13 +23,12 @@ classDiagram
     +getPredictions(caseId) Promise~Prediction[]~
     +getDetectionRate() Promise~number~
   }
-  class SimulatedCrowd {
+  class PresetCrowd {
     +getPredictions(caseId)
     +getDetectionRate()
   }
-  CrowdProvider <|.. SimulatedCrowd
-  SimulatedCrowd ..> Rng : seeded values
-  SimulatedCrowd ..> Cases : truth per case
+  CrowdProvider <|.. PresetCrowd
+  PresetCrowd ..> CrowdPresets : predefined guesses per case
   class Stage1Score {
     +scoreCase()
     +summarizeCrowd()

@@ -8,7 +8,7 @@ Each element of `cases` is one Stage 1 case.
 
 | Field                   | Meaning                                                                                                                                |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                    | Unique id (also seeds the simulated crowd)                                                                                             |
+| `id`                    | Unique id (also the key of the predefined crowd guesses)                                                                               |
 | `title`                 | The case as a question to the player (e.g. "Do longer ad headlines earn more?"), as `{ en, ja }`                                       |
 | `context`               | The situation (who tried what), without revealing the result, as `{ en, ja }`                                                          |
 | `scene`                 | Picture drawn for A and B (`adHeadline`, `buttonColor`, `emailSubject`, `formFields`, `popup`; components in `src/Components/Scenes/`) |
@@ -33,6 +33,7 @@ Writing tips: use everyday words, explain the situation before the variants, and
 ## Other places
 
 - Tool name: `src/Config.ts`; all UI text: `src/I18n/Messages*.ts`
+- Predefined guesses of the "other participants" (30 per case id): `src/Data/CrowdPresets.ts`
 - Memos (sentences, planted weak points, explanations): `src/Data/Memos.ts`
 - Stage 2 design pairs: `src/Data/DesignPairs.ts` (rendering in `src/Components/DesignMock.vue`)
 - Crowd aggregation: implement `CrowdProvider` (`src/Crowd/CrowdProvider.ts`) and switch it in `src/Crowd/CrowdFactory.ts`

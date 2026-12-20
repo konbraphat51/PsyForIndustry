@@ -8,7 +8,7 @@
 
 | フィールド              | 内容                                                                                                                 |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `id`                    | 一意な ID（群衆シミュレーションのシードにも使われる）                                                                |
+| `id`                    | 一意な ID（「ほかの参加者」の事前定義の予想のキーにも使われる）                                                      |
 | `title`                 | プレイヤーへの問いかけ形式の題（例：「広告の見出しを長くしたら、もうかる？」）。`{ en, ja }` 形式                    |
 | `context`               | 状況説明（誰が何を試したか）。結果は書かない。`{ en, ja }` 形式                                                      |
 | `scene`                 | A・B に描く図（`adHeadline`・`buttonColor`・`emailSubject`・`formFields`・`popup`。部品は `src/Components/Scenes/`） |
@@ -33,6 +33,7 @@
 ## その他の差し替えポイント
 
 - ツール名：`src/Config.ts`、UI 文言すべて：`src/I18n/Messages*.ts`
+- 「ほかの参加者」の事前定義の予想（事例 ID ごとに 30 人分）：`src/Data/CrowdPresets.ts`
 - 社内メモ（文・弱点の正解・解説）：`src/Data/Memos.ts`
 - ステージ 2 の UI デザイン案：`src/Data/DesignPairs.ts`（描画は `src/Components/DesignMock.vue`）
 - 会場集計：`CrowdProvider`（`src/Crowd/CrowdProvider.ts`）を実装し、`src/Crowd/CrowdFactory.ts` で切り替える
