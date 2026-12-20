@@ -4,15 +4,15 @@
 
 ## Layers
 
-| Folder           | Responsibility                                                                                                                                                                                   |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/Views`      | One page per route; only presentation and wiring                                                                                                                                                 |
-| `src/Components` | Small reusable pieces (badges, source list, mock UI, language switch); `Scenes/` holds the Stage 1 case pictures, `Stage3/` and `Stage4/` the stage phases, `NumberLine` the generic number line |
-| `src/Logic`      | Pure scoring and rule functions, covered by Vitest                                                                                                                                               |
-| `src/Crowd`      | `CrowdProvider` interface and the predefined-value `PresetCrowd`                                                                                                                                 |
-| `src/Data`       | Content: cases, Stage 3 and Stage 4 real cases, design pairs (bilingual)                                                                                                                         |
-| `src/Store`      | Reactive progress synced to localStorage                                                                                                                                                         |
-| `src/I18n`       | Current locale, message catalogs (`MessagesEn`, `MessagesJa`), `t()`                                                                                                                             |
+| Folder           | Responsibility                                                                                                                                 |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/Views`      | One page per route; only presentation and wiring                                                                                               |
+| `src/Components` | Small reusable pieces (badges, source list, mock UI, language switch); `Scenes/` holds the Stage 1 case pictures, `Stage3/` the Stage 3 phases |
+| `src/Logic`      | Pure scoring and rule functions, covered by Vitest                                                                                             |
+| `src/Crowd`      | `CrowdProvider` interface and the predefined-value `PresetCrowd`                                                                               |
+| `src/Data`       | Content: cases, Stage 3 real cases, design pairs (bilingual)                                                                                   |
+| `src/Store`      | Reactive progress synced to localStorage                                                                                                       |
+| `src/I18n`       | Current locale, message catalogs (`MessagesEn`, `MessagesJa`), `t()`                                                                           |
 
 ## Class diagram
 
@@ -47,24 +47,6 @@ classDiagram
   class RealCases {
     +realCases RealCase[]
   }
-  class Stage4 {
-    +judgeEstimate()
-    +hasVerdictFlip()
-    +isInsideInterval()
-    +findClosestEstimates()
-    +computeTwoPartyShare()
-    +buildComparisonMessage()
-    +lockCriterion()
-    +decideAtCurrent()
-    +showNextEstimate()
-  }
-  class MethodComparison {
-    +methodComparisonCases MethodComparisonCase[]
-  }
-  class NumberLine {
-    <<component>>
-    rows, criterion, axis range
-  }
   class Progress {
     +progress reactive
     +resetStage()
@@ -83,12 +65,6 @@ classDiagram
   Stage3View ..> Stage3
   Stage3View ..> RealCases
   SummaryView ..> Stage3
-  Stage4View ..> Stage4
-  Stage4View ..> MethodComparison
-  Stage4View ..> NumberLine
-  MethodComparison ..> Stage4 : computeTwoPartyShare
-  SummaryView ..> Stage4
-  Stage4View ..> Progress
   Stage1View ..> Progress
   Stage2View ..> Progress
   Stage3View ..> Progress
@@ -153,34 +129,6 @@ sequenceDiagram
 ```
 
 Each case's phase (`briefing` → `questions` → `decision` → `outcome` → `reveal`) is saved in `progress.stage3.answers[caseId]`. The summary shows a case only after its reveal, so it never spoils a real name.
-
-## Sequence: Stage 4 (how you measure changes the answer)
-
-```mermaid
-sequenceDiagram
-  actor User
-  participant View as Stage4View
-  participant Logic as Stage4
-  participant Store as Progress
-  View-->>User: CaseIntro: disguised name, situation
-  User->>View: set the criterion (slider) and a guess, "Lock it in"
-  View->>Logic: lockCriterion(case, run)
-  View->>Store: locked = true (criterion and guess never change again)
-  loop each method, quickest first
-    View-->>User: MethodStep and NumberLine: estimate, CI, verdict by the criterion
-    alt "Decide with this result"
-      View->>Logic: decideAtCurrent(case, run)
-    else "Check more"
-      View->>Logic: showNextEstimate(case, run)
-    end
-  end
-  Note over View: after deciding, the remaining results are still shown
-  View->>Logic: buildComparisonMessage(case, criterion, locale)
-  View-->>User: ComparisonPanel: all estimates, message, guess, decision, mandatory notes
-  View-->>User: ExplanationPanel → ReflectionForm (main case only) → MethodReveal
-```
-
-Each case's state (`intro` → `criterion` → `steps` → `comparison` → `explanation` → `reflection` → `reveal`) is saved in `progress.stage4.runs[caseId]`, and the case on screen in `progress.stage4.current`. The second round has no reflection, so `reflection` is skipped.
 
 ## Localization
 
