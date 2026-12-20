@@ -4,12 +4,13 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import FourQuestionsCard from '../Components/FourQuestionsCard.vue';
 import { cases } from '../Data/Cases';
-import { memos } from '../Data/Memos';
-import { combineScores, scoreMemo } from '../Logic/DebugScore';
+import { realCases } from '../Data/RealCases';
+import { countOpenedKeys } from '../Logic/Stage3';
 import { calculateAbsError, calculateMean } from '../Logic/Stage1Score';
 import { scoreDetection } from '../Logic/Stage2';
 import { progress, resetAll } from '../Store/Progress';
 import { TOOL_NAME } from '../Config';
+import { localize } from '../I18n/LocalizedText';
 import { t } from '../I18n/Translate';
 
 const router = useRouter();
@@ -20,11 +21,15 @@ const s1 = computed(() => {
   return { meanError: calculateMean(done.map((c) => calculateAbsError(progress.stage1.answers[c.id].effectPct, c.effectPct))), winners: done.filter((c) => progress.stage1.answers[c.id].winner === c.winner).length };
 });
 const s2 = computed(() => (progress.stage2.phase === 'reveal' && progress.stage2.plan ? scoreDetection(progress.stage2.plan, progress.stage2.noticed) : null));
-const s3 = computed(() => {
-  const done = memos.filter((m) => progress.stage3.checked[m.id]);
-  if (!done.length) return null;
-  return { rate: combineScores(done.map((m) => scoreMemo(m, progress.stage3.tags[m.id] ?? {}))), done: done.length };
-});
+// One row per Stage 3 case; null until its reveal has been seen, so the real name is never spoiled here.
+const s3 = computed(() =>
+  realCases.map((c) => {
+    const a = progress.stage3.answers[c.id];
+    const option = c.options.find((o) => o.id === a?.decisionId);
+    if (!a || a.phase !== 'reveal' || !option || !a.confidence) return { realCase: c, result: null };
+    return { realCase: c, result: { decisionId: option.id, decision: option.label, confidence: a.confidence, keys: countOpenedKeys(c, a.openedIds), openedIds: a.openedIds } };
+  }),
+);
 const f1 = (n: number) => n.toFixed(1);
 
 function download() {
@@ -34,7 +39,7 @@ function download() {
     note: 'Prototype. Crowd values are predefined.',
     stage1: s1.value && { meanAbsErrorPct: s1.value.meanError, winnersCorrect: s1.value.winners, total: cases.length, answers: progress.stage1.answers },
     stage2: s2.value && { ...s2.value, trials: progress.stage2.plan, noticed: progress.stage2.noticed },
-    stage3: s3.value && { accuracy: s3.value.rate, memosChecked: s3.value.done, tags: progress.stage3.tags },
+    stage3: s3.value.filter((r) => r.result).map((r) => ({ caseId: r.realCase.id, decision: r.result!.decisionId, confidence: r.result!.confidence, keyQuestionsOpened: r.result!.keys.opened, keyQuestionsTotal: r.result!.keys.total, openedQuestions: r.result!.openedIds })),
   };
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
   const a = document.createElement('a');
@@ -74,9 +79,9 @@ function reset() {
             {{ t('summary.incomplete') }} <RouterLink to="/stage2">{{ t('summary.doIt') }}</RouterLink>
           </td>
         </tr>
-        <tr>
-          <th>{{ t('summary.s3.label') }}</th>
-          <td v-if="s3">{{ t('summary.s3.value', { rate: Math.round(s3.rate * 100), done: s3.done, total: memos.length }) }}</td>
+        <tr v-for="row in s3" :key="row.realCase.id">
+          <th>{{ t('summary.s3.label', { name: localize(row.result ? row.realCase.realName : row.realCase.disguisedName) }) }}</th>
+          <td v-if="row.result">{{ t('summary.s3.value', { decision: localize(row.result.decision), confidence: t(`confidence.${row.result.confidence}`), opened: row.result.keys.opened, total: row.result.keys.total }) }}</td>
           <td v-else>
             {{ t('summary.incomplete') }} <RouterLink to="/stage3">{{ t('summary.doIt') }}</RouterLink>
           </td>
