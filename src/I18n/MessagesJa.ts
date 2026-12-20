@@ -4,7 +4,7 @@ import type { MessageKey } from './MessagesEn';
 export const messagesJa: Record<MessageKey, string> = {
   'punct.colon': '：',
   'lang.label': '言語',
-  'notice.html': '<strong>これはデモ版です。</strong>「ほかの参加者」の数字は、すべてコンピューターで作った架空の値（シミュレーション）です。',
+  'notice.html': '<strong>これはデモ版です。</strong>「ほかの参加者」の数字は、すべてプロトタイプ用に設定された架空の値です。',
   'nav.label': 'ステージ',
   'nav.stage1': '1 予想クイズ',
   'nav.stage2': '2 好みテスト',
@@ -91,7 +91,7 @@ export const messagesJa: Record<MessageKey, string> = {
   'stage1.correct': '○ 正解',
   'stage1.wrong': '× はずれ',
   'stage1.error': '（ズレ {value} ポイント）',
-  'stage1.crowdNote': '「ほかの参加者」は、コンピューターで作った架空の 30 人です（シミュレーション）。',
+  'stage1.crowdNote': '「ほかの参加者」は、プロトタイプ用に設定された架空の値です。本番では実際の予想値を使います。',
   'stage1.noSource': 'これはデモ用に作った架空の例なので、出典はありません。',
   'stage1.nextCase': '次の問題へ',
   'stage1.seeResults': '結果を見る',

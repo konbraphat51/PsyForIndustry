@@ -3,7 +3,7 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 import { cases } from '../Data/Cases';
 import { crowd } from '../Crowd/CrowdFactory';
-import { SLIDER_MAX, SLIDER_MIN } from '../Crowd/SimulatedCrowd';
+import { SLIDER_MAX, SLIDER_MIN } from '../Crowd/PresetCrowd';
 import { scoreCase, summarizeCrowd, summarizeStage1, type CaseResult } from '../Logic/Stage1Score';
 import { progress, resetStage } from '../Store/Progress';
 import { localize } from '../I18n/LocalizedText';

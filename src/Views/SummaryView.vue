@@ -31,7 +31,7 @@ function download() {
   const data = {
     tool: TOOL_NAME,
     exportedAt: new Date().toISOString(),
-    note: 'Prototype. Crowd values are simulated.',
+    note: 'Prototype. Crowd values are predefined.',
     stage1: s1.value && { meanAbsErrorPct: s1.value.meanError, winnersCorrect: s1.value.winners, total: cases.length, answers: progress.stage1.answers },
     stage2: s2.value && { ...s2.value, trials: progress.stage2.plan, noticed: progress.stage2.noticed },
     stage3: s3.value && { accuracy: s3.value.rate, memosChecked: s3.value.done, tags: progress.stage3.tags },
