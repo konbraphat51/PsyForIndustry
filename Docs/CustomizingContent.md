@@ -76,3 +76,38 @@ Each question card (`CaseQuestion`):
 - Add the case's give-away words to `spoilers` in `src/Logic/Stage3.test.ts`; `pnpm test` fails if any appears before the reveal, or if a case has no entry.
 
 There is no right/wrong grading: the result screen and reveal only show how the decision relates to what happened.
+
+Stage 3 must never show the Stage 4 results (the general-search-word ROI and sales figures, or who the ads worked for); `src/Logic/Stage3.test.ts` checks this too.
+
+## Editing the Stage 4 cases (`src/Data/MethodComparison.ts`)
+
+`methodComparisonCases[0]` is the main case and `[1]` the optional second round. The stage is driven only by this data.
+
+| Field                   | Meaning                                                                                                    |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `id`                    | Unique id (key of the saved progress)                                                                      |
+| `disguisedName`         | Name shown during play                                                                                     |
+| `realName`              | Real name, shown only in the reveal                                                                        |
+| `intro`                 | The situation; must make sense even if Stage 3 was skipped                                                 |
+| `criterionName`         | Short name used in generated messages, e.g. "ROI"                                                          |
+| `criterionPrompt`       | The question for the slider                                                                                |
+| `criterionHelp`         | Optional one-paragraph meaning of the criterion                                                            |
+| `criterionRange`        | Slider `min`, `max`, `step`, `initial` (%)                                                                 |
+| `verdictLabels`         | Labels for "at or above the criterion" (`meets`) and "below" (`fails`), e.g. continue / stop               |
+| `predictionPrompt`      | Optional "what do you expect" question                                                                     |
+| `predictionBins`        | Optional answer ranges (`min` inclusive, `max` exclusive, `null` = no top); a guess is required if present |
+| `axis`                  | Fixed number line range and tick values (%); values outside are drawn as arrows at the edge                |
+| `estimates`             | Methods in reveal order: `label`, `description`, `effortText` (words only, no money), `value`, optional CI |
+| `estimates.showBand`    | Draw the CI band and say so when the criterion falls inside it                                             |
+| `actual`                | Optional real result drawn as its own row (used by the second round)                                       |
+| `explanation`           | Paragraphs of "why did they differ?"                                                                       |
+| `notes`                 | Mandatory caveats, always shown under the comparison                                                       |
+| `reflection`            | Optional free-text question and the follow-up sentence; skipped when `null`                                |
+| `maskedNames`           | Stand-ins used during play and the real names; listed in the reveal                                        |
+| `sources`, `sourceNote` | Full citations, and an optional note on what of the source is left out                                     |
+
+**Rules:**
+
+- Use only published figures; do not add money costs, sample sizes or method details the sources do not give.
+- Nothing before the reveal may contain the real name or give-away proper nouns. Add those words to `spoilers` in `src/Logic/Stage4.test.ts`.
+- The criterion is locked once confirmed. Only "Delete everything and start over" on the summary page clears it.
