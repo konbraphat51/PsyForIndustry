@@ -76,10 +76,12 @@ export function joinMethodNames(lang: Locale, names: string[]): string {
 export function buildComparisonMessage(c: MethodComparisonCase, criterion: number, lang: Locale): string[] {
   const verdicts = judgeAll(c, criterion);
   const criterionText = `${c.criterionName[lang]} ${formatPercent(criterion)}`;
-  const namesOf = (v: Verdict) => joinMethodNames(lang, c.estimates.filter((_, i) => verdicts[i] === v).map((e) => e.label[lang]));
-  const lines = hasVerdictFlip(verdicts)
-    ? [fill(lang, 'stage4.msg.flipped', { criterion: criterionText, meetsMethods: namesOf('meets'), meets: c.verdictLabels.meets[lang], failsMethods: namesOf('fails'), fails: c.verdictLabels.fails[lang] })]
-    : [fill(lang, 'stage4.msg.same', { criterion: criterionText, verdict: c.verdictLabels[verdicts[0]][lang] })];
+  const namesOf = (v: Verdict) =>
+    joinMethodNames(
+      lang,
+      c.estimates.filter((_, i) => verdicts[i] === v).map((e) => e.label[lang]),
+    );
+  const lines = hasVerdictFlip(verdicts) ? [fill(lang, 'stage4.msg.flipped', { criterion: criterionText, meetsMethods: namesOf('meets'), meets: c.verdictLabels.meets[lang], failsMethods: namesOf('fails'), fails: c.verdictLabels.fails[lang] })] : [fill(lang, 'stage4.msg.same', { criterion: criterionText, verdict: c.verdictLabels[verdicts[0]][lang] })];
   if (c.estimates.some((e) => e.showBand && isInsideInterval(criterion, e))) lines.push(fill(lang, 'stage4.msg.insideCi', {}));
   return lines;
 }

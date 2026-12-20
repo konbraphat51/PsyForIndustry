@@ -224,6 +224,7 @@ export const messagesJa: Record<MessageKey, string> = {
   'stage4.comparison.title': '結果を比べる',
   'stage4.comparison.prediction': 'あなたの予想（{bin}）に一番近い区分だったのは、{methods}の推計です。',
   'stage4.comparison.decision': 'あなたが判断した段階：{method}（{verdict}）',
+  'stage4.comparison.actual': '{label}：{description}',
   'stage4.comparison.notes': '注意',
   'stage4.criterionLine': 'あなたの基準 {value}',
   'stage4.numberLine': '結果の数直線',

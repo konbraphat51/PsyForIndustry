@@ -13,6 +13,7 @@ import { t } from './I18n/Translate';
       <RouterLink to="/stage1">{{ t('nav.stage1') }}</RouterLink>
       <RouterLink to="/stage2">{{ t('nav.stage2') }}</RouterLink>
       <RouterLink to="/stage3">{{ t('nav.stage3') }}</RouterLink>
+      <RouterLink to="/stage4">{{ t('nav.stage4') }}</RouterLink>
       <RouterLink to="/summary">{{ t('nav.summary') }}</RouterLink>
     </nav>
     <LanguageSwitcher class="no-print" />

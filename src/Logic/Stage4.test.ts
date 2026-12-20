@@ -1,25 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { methodComparisonCases } from '../Data/MethodComparison';
 import type { MethodComparisonCase } from '../Types';
-import {
-  buildComparisonMessage,
-  canCompare,
-  computeTwoPartyShare,
-  createStage4Run,
-  decideAtCurrent,
-  findBinIndex,
-  findClosestEstimates,
-  findNextPhase,
-  formatPercent,
-  hasVerdictFlip,
-  isInsideInterval,
-  judgeAll,
-  judgeEstimate,
-  lockCriterion,
-  setCriterion,
-  setPrediction,
-  showNextEstimate,
-} from './Stage4';
+import { buildComparisonMessage, canCompare, computeTwoPartyShare, createStage4Run, decideAtCurrent, findBinIndex, findClosestEstimates, findNextPhase, formatPercent, hasVerdictFlip, isInsideInterval, judgeAll, judgeEstimate, lockCriterion, setCriterion, setPrediction, showNextEstimate } from './Stage4';
 
 const ads = methodComparisonCases[0];
 const poll = methodComparisonCases[1];
@@ -69,7 +51,13 @@ describe('prediction bins', () => {
   });
 
   it('returns every estimate on a tie', () => {
-    const tied: MethodComparisonCase = { ...ads, estimates: [{ ...experiment, id: 'low', value: -50 }, { ...experiment, id: 'high', value: 300 }] };
+    const tied: MethodComparisonCase = {
+      ...ads,
+      estimates: [
+        { ...experiment, id: 'low', value: -50 },
+        { ...experiment, id: 'high', value: 300 },
+      ],
+    };
     expect(findClosestEstimates(tied, '0-100')).toEqual(['low', 'high']);
   });
 });
@@ -101,7 +89,7 @@ describe('buildComparisonMessage', () => {
   it('reports when every method agrees', () => {
     expect(buildComparisonMessage(ads, -150, 'ja')).toEqual(['あなたが先に決めた基準（ROI −150%）では、どの測り方でも継続になります。この基準では、測り方を変えても判断は変わりませんでした。']);
     const lines = buildComparisonMessage(poll, 60, 'ja');
-    expect(lines).toEqual(['あなたが先に決めた基準（挑戦者Bの得票率 60%）では、どの測り方でも載せないになります。この基準では、測り方を変えても判断は変わりませんでした。']);
+    expect(lines).toEqual(['あなたが先に決めた基準（挑戦者Bの得票率 60%）では、どの測り方でも見送りになります。この基準では、測り方を変えても判断は変わりませんでした。']);
   });
 
   it('adds the uncertainty note when the criterion is inside the band', () => {
@@ -159,23 +147,7 @@ const spoilers: Record<string, string[]> = {
 
 /** Every text a player can see before the reveal. */
 function collectPlayTexts(c: MethodComparisonCase): string[] {
-  const texts = [
-    c.disguisedName,
-    c.intro,
-    c.criterionName,
-    c.criterionPrompt,
-    ...(c.criterionHelp ? [c.criterionHelp] : []),
-    c.verdictLabels.meets,
-    c.verdictLabels.fails,
-    ...(c.predictionPrompt ? [c.predictionPrompt] : []),
-    ...(c.predictionBins ?? []).map((b) => b.label),
-    ...c.estimates.flatMap((e) => [e.label, e.description, ...(e.effortText ? [e.effortText] : [])]),
-    ...(c.actual ? [c.actual.label, c.actual.description] : []),
-    ...c.explanation,
-    ...c.notes,
-    ...(c.reflection ? [c.reflection.prompt, c.reflection.followUp] : []),
-    ...c.maskedNames.map((m) => m.masked),
-  ];
+  const texts = [c.disguisedName, c.intro, c.criterionName, c.criterionPrompt, ...(c.criterionHelp ? [c.criterionHelp] : []), c.verdictLabels.meets, c.verdictLabels.fails, ...(c.predictionPrompt ? [c.predictionPrompt] : []), ...(c.predictionBins ?? []).map((b) => b.label), ...c.estimates.flatMap((e) => [e.label, e.description, ...(e.effortText ? [e.effortText] : [])]), ...(c.actual ? [c.actual.label, c.actual.description] : []), ...c.explanation, ...c.notes, ...(c.reflection ? [c.reflection.prompt, c.reflection.followUp] : []), ...c.maskedNames.map((m) => m.masked)];
   return texts.flatMap((x) => [x.en, x.ja]);
 }
 
