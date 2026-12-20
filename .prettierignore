@@ -4,3 +4,4 @@ pnpm-lock.yaml
 .playwright-mcp
 
 CLAUDE.md
+src/Data/ManyLabs1.json

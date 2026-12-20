@@ -5,4 +5,4 @@ dist
 .env.*
 !.env.example
 .playwright-mcp
-data/raw/manylabs1/pqf9r-osfstorage-archive.zip
+data/raw/
