@@ -4,15 +4,16 @@
 
 ## レイヤー
 
-| フォルダ         | 責務                                                                                                                         |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `src/Views`      | ルートごとのページ。表示と配線のみ                                                                                           |
-| `src/Components` | 再利用する小さな部品（バッジ、出典、モックUI、言語切替）。`Scenes/` はステージ 1 の事例の図、`Stage3/` はステージ 3 の各段階 |
-| `src/Logic`      | 純粋な採点・ルール関数。Vitest でテスト                                                                                      |
-| `src/Crowd`      | `CrowdProvider` インターフェースと、事前定義の値を返す `PresetCrowd`                                                         |
-| `src/Data`       | 内容：事例・ステージ 3 の実例・デザイン案（日英）                                                                            |
-| `src/Store`      | localStorage と同期するリアクティブな進捗                                                                                    |
-| `src/I18n`       | 現在の言語、メッセージ（`MessagesEn`・`MessagesJa`）、`t()`                                                                  |
+| フォルダ         | 責務                                                                                                                                                                                                      |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/Views`      | ルートごとのページ。表示と配線のみ                                                                                                                                                                        |
+| `src/Components` | 再利用する小さな部品（バッジ、出典、モックUI、言語切替）。`Scenes/` はステージ 1 の事例の図、`Stage3/` はステージ 3 の各段階、`Stage4/` はステージ 4 のカード・SVG のグラフ（点グラフ、滝グラフ）・パネル |
+| `src/Logic`      | 純粋な採点・ルール関数。Vitest でテスト                                                                                                                                                                   |
+| `src/Stage4`     | ステージ 4 の純粋関数（対象の絞り込み、会場ごとの群、シード付き抽出、計画の実行、5 項の内訳、ミッション）。Vitest でテストし、`Scripts/AnalyzeManyLabs1.mjs` からも使う                                   |
+| `src/Crowd`      | `CrowdProvider` インターフェースと、事前定義の値を返す `PresetCrowd`                                                                                                                                      |
+| `src/Data`       | 内容：事例・ステージ 3 の実例・デザイン案・ステージ 4 の効果の説明（日英）と、生成した `ManyLabs1.json`                                                                                                   |
+| `src/Store`      | localStorage と同期するリアクティブな進捗                                                                                                                                                                 |
+| `src/I18n`       | 現在の言語、メッセージ（`MessagesEn`・`MessagesJa`）、`t()`                                                                                                                                               |
 
 ## クラス図
 
@@ -39,6 +40,16 @@ classDiagram
   Stage3View ..> Progress
   SummaryView ..> Progress
   Translate ..> Locale
+  Stage4View ..> Plan
+  Stage4View ..> Missions
+  Stage4View ..> ManyLabs1Json
+  Stage4View ..> Stage4Effects
+  Stage4View ..> Progress
+  Plan ..> VenueArms
+  Plan ..> Sampling
+  VenueArms ..> Targets
+  Missions ..> Plan
+  SummaryView ..> Missions
 ```
 
 ## シーケンス：ステージ 2（選択盲）
@@ -82,6 +93,39 @@ sequenceDiagram
 ```
 
 事例ごとの段階（`briefing` → `questions` → `decision` → `outcome` → `reveal`）は `progress.stage3.answers[caseId]` に保存します。まとめには種明かし後の事例だけを出すので、実名がネタバレになることはありません。
+
+## シーケンス：ステージ 4（実験計画の工房）
+
+```mermaid
+sequenceDiagram
+  actor User
+  participant View as Stage4View
+  participant Plan as Stage4/Plan
+  participant Mission as Stage4/Missions
+  participant Store as Progress
+  User->>View: タブ（自由／M1／M2／M3）と、枠ごとのカードを選ぶ
+  User->>View: 「実行」（または「同じ計画でもう一度」）
+  View->>Plan: runPlan(dataset, plan, nextSeed++)
+  Plan-->>View: 推計、会場、各群の人数、5 項の内訳
+  View->>Store: 表示中の結果、計画ごとの履歴、試した計画、最後の結果
+  alt 自由モード
+    View-->>User: 結果、過去の結果の点グラフ、5 項の滝グラフ
+  else ミッション
+    View-->>User: 結果と点グラフのみ
+    User->>View: 「この結果で判定する」
+    View->>Mission: judgeMission(mission, run)
+    View->>Store: クリアしたミッション
+    View-->>User: 判定、その後に滝グラフ
+  end
+```
+
+1 回の実行の計算（すべて `src/Stage4/Plan.ts`。単位はポイントまたは 9 段階の尺度）：
+
+- 「全会場」の値は、会場ごとの平均（または会場の中での差）を、選んだ対象の有効人数で重み付けした平均。
+- `trueEffect` ＝ 全会場・全員・C1。`targetShift` ＝（全会場・選んだ対象・C1）− trueEffect。`venueShift` ＝（使った会場・対象・C1）−（全会場・対象・C1）。`comparisonBias` ＝（使った会場・対象・選んだ比較相手・その会場の全員）−（使った会場・対象・C1）。`chance` ＝ 推計 −（使った会場・対象・選んだ比較相手・その会場の全員）。
+- 5 項は順に打ち消し合うので、和は推計と必ず一致する（`Stage4.test.ts` で全カードの組み合わせを確認）。
+- 会場は、その対象で両方の群がいる会場から一様に選ぶ（C2：米国／米国外、C3：オンライン／対面）。人は会場ごと・群ごとに 20 人を非復元抽出し、足りなければ全員を使う。
+- 会場ごとの群の一覧は（効果, 対象）ごとにメモ化し、実行のたびに 6,344 行を走査しない。
 
 ## 多言語化
 

@@ -4,15 +4,16 @@
 
 ## Layers
 
-| Folder           | Responsibility                                                                                                                                 |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/Views`      | One page per route; only presentation and wiring                                                                                               |
-| `src/Components` | Small reusable pieces (badges, source list, mock UI, language switch); `Scenes/` holds the Stage 1 case pictures, `Stage3/` the Stage 3 phases |
-| `src/Logic`      | Pure scoring and rule functions, covered by Vitest                                                                                             |
-| `src/Crowd`      | `CrowdProvider` interface and the predefined-value `PresetCrowd`                                                                               |
-| `src/Data`       | Content: cases, Stage 3 real cases, design pairs (bilingual)                                                                                   |
-| `src/Store`      | Reactive progress synced to localStorage                                                                                                       |
-| `src/I18n`       | Current locale, message catalogs (`MessagesEn`, `MessagesJa`), `t()`                                                                           |
+| Folder           | Responsibility                                                                                                                                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/Views`      | One page per route; only presentation and wiring                                                                                                                                                                         |
+| `src/Components` | Small reusable pieces (badges, source list, mock UI, language switch); `Scenes/` holds the Stage 1 case pictures, `Stage3/` the Stage 3 phases, `Stage4/` the Stage 4 cards, SVG charts (dot plot, waterfall) and panels |
+| `src/Logic`      | Pure scoring and rule functions, covered by Vitest                                                                                                                                                                       |
+| `src/Stage4`     | Stage 4 pure functions (target filters, venue groups, seeded sampling, plan runs, five-part breakdown, missions), covered by Vitest; also imported by `Scripts/AnalyzeManyLabs1.mjs`                                     |
+| `src/Crowd`      | `CrowdProvider` interface and the predefined-value `PresetCrowd`                                                                                                                                                         |
+| `src/Data`       | Content: cases, Stage 3 real cases, design pairs, Stage 4 effect texts (bilingual), and the generated `ManyLabs1.json`                                                                                                   |
+| `src/Store`      | Reactive progress synced to localStorage                                                                                                                                                                                 |
+| `src/I18n`       | Current locale, message catalogs (`MessagesEn`, `MessagesJa`), `t()`                                                                                                                                                     |
 
 ## Class diagram
 
@@ -69,6 +70,40 @@ classDiagram
   Stage2View ..> Progress
   Stage3View ..> Progress
   SummaryView ..> Progress
+  class Plan {
+    +runPlan(dataset, plan, seed) PlanRun
+    +computeTrueEffect(dataset, effect)
+    +listEligibleVenues()
+    +chooseVenues()
+    +countChangedSlots()
+  }
+  class Missions {
+    +MISSIONS
+    +judgeHit()
+    +judgeFool()
+    +judgeFix()
+  }
+  class VenueArms {
+    +groupArmsByVenue(dataset, effect, target) memoized
+  }
+  class Targets {
+    +createTargetFilter()
+    +findMedianAge()
+  }
+  class Sampling {
+    +createSeededRandom(seed)
+    +drawWithoutReplacement()
+  }
+  Plan ..> VenueArms
+  Plan ..> Sampling
+  VenueArms ..> Targets
+  Missions ..> Plan
+  Stage4View ..> Plan
+  Stage4View ..> Missions
+  Stage4View ..> ManyLabs1Json
+  Stage4View ..> Stage4Effects
+  Stage4View ..> Progress
+  SummaryView ..> Missions
 ```
 
 ## Sequence: Stage 1 answer
@@ -129,6 +164,39 @@ sequenceDiagram
 ```
 
 Each case's phase (`briefing` → `questions` → `decision` → `outcome` → `reveal`) is saved in `progress.stage3.answers[caseId]`. The summary shows a case only after its reveal, so it never spoils a real name.
+
+## Sequence: Stage 4 (experiment planning workshop)
+
+```mermaid
+sequenceDiagram
+  actor User
+  participant View as Stage4View
+  participant Plan as Stage4/Plan
+  participant Mission as Stage4/Missions
+  participant Store as Progress
+  User->>View: pick a tab (free / M1 / M2 / M3) and one card per slot
+  User->>View: "Run" (or "Run the same plan again")
+  View->>Plan: runPlan(dataset, plan, nextSeed++)
+  Plan-->>View: estimate, venues, group sizes, five-part breakdown
+  View->>Store: shown run, history per plan key, tried plans, last run
+  alt free play
+    View-->>User: result, dot plot of past runs, waterfall of the five parts
+  else mission
+    View-->>User: result and dot plot only
+    User->>View: "Judge this result"
+    View->>Mission: judgeMission(mission, run)
+    View->>Store: cleared missions
+    View-->>User: verdict, then the waterfall
+  end
+```
+
+How one run is computed (all in `src/Stage4/Plan.ts`, display units = percentage points or the 1–9 scale):
+
+- Every "all venues" value is a venue-weighted average: each venue's own mean (or within-venue difference) weighted by its number of valid participants for the chosen target.
+- `trueEffect` = all venues, everyone, C1. `targetShift` = (all venues, chosen target, C1) − trueEffect. `venueShift` = (used venues, target, C1) − (all venues, target, C1). `comparisonBias` = (used venues, target, chosen comparison, everyone there) − (used venues, target, C1). `chance` = estimate − (used venues, target, chosen comparison, everyone there).
+- The five parts telescope, so they add up to the estimate exactly (checked for every card combination in `Stage4.test.ts`).
+- Venues are picked uniformly among those that have both groups for the target (C2: US / non-US; C3: online / in-person); people are drawn without replacement, 20 per group per venue, or everyone when fewer.
+- Per-venue group lists are memoized per (effect, target), so runs do not rescan the 6,344 rows.
 
 ## Localization
 

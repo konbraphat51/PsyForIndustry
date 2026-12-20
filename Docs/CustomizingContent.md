@@ -76,3 +76,18 @@ Each question card (`CaseQuestion`):
 - Add the case's give-away words to `spoilers` in `src/Logic/Stage3.test.ts`; `pnpm test` fails if any appears before the reveal, or if a case has no entry.
 
 There is no right/wrong grading: the result screen and reveal only show how the decision relates to what happened.
+
+## Editing the Stage 4 texts and missions
+
+Stage 4 has no hand-written effect sizes: every number on screen is computed from `src/Data/ManyLabs1.json` (see the README for how it is built).
+
+- **Effect texts**: `src/Data/Stage4Effects.ts`, one entry per effect id. Fields: `name` (card label), `scene` (the business situation), `summary` (2–3 sentences on what participants saw), `treatment` / `comparison` (group names), `outcome` (what is measured), `source` (the original study).
+- **Missions**: `MISSIONS` in `src/Stage4/Missions.ts` (M1 effect and tolerance T, M2 effect and goal, M3 boss plan, seed and limit B). After changing them, rerun `node Scripts/AnalyzeManyLabs1.mjs` and check section 8 of `Docs/ManyLabs1Analysis.md` (pass rates of each plan).
+- **Effect coding**: which condition is the treatment and how each outcome is coded is decided in `Scripts/PreprocessManyLabs1.mjs`; the meaning of each code is in the analysis report, section 2.
+
+**Rules:**
+
+- Never write an effect size or other result into text; show only numbers computed from the data.
+- Summarize the original studies; do not translate their question wording in full.
+- Cite only original studies that appear in the reference list of Klein et al. (2014).
+- If the meaning or coding of a variable is unclear, check the codebook and the raw answers before using it; do not guess.
