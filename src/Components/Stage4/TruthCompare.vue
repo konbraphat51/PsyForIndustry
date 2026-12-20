@@ -4,11 +4,12 @@ import { computed } from 'vue';
 import type { EffectId } from '../../Stage4/Dataset.ts';
 import { CLOSE_RATIO } from '../../Stage4/Plan.ts';
 import { formatValue } from './Stage4Format';
+import { useElementWidth } from './UseElementWidth';
 import { t } from '../../I18n/Translate';
 
 const props = defineProps<{ estimate: number; truth: number; effect: EffectId }>();
 
-const W = 400;
+const { element, width } = useElementWidth();
 const PAD = 12;
 const BAR_H = 26;
 const LABEL_H = 18;
@@ -19,7 +20,7 @@ const scale = computed(() => {
   const lo = Math.min(0, props.estimate, props.truth);
   const hi = Math.max(0, props.estimate, props.truth);
   const span = hi - lo || 1;
-  return { x: (v: number) => PAD + ((v - lo) / span) * (W - 2 * PAD) };
+  return { x: (v: number) => PAD + ((v - lo) / span) * (width.value - 2 * PAD) };
 });
 
 const rows = computed(() => [
@@ -37,8 +38,8 @@ const verdictKey = computed(() => {
 </script>
 
 <template>
-  <div>
-    <svg :viewBox="`0 0 ${W} ${rows.length * ROW_H + 6}`" class="chart" role="img" :aria-label="t('stage4.cmp.aria')">
+  <div ref="element">
+    <svg :width="width" :height="rows.length * ROW_H + 6" class="chart" role="img" :aria-label="t('stage4.cmp.aria')">
       <g v-for="(r, i) in rows" :key="r.key" :transform="`translate(0 ${i * ROW_H})`">
         <text :x="PAD" :y="LABEL_H - 5" class="lbl">{{ t(r.key === 'yours' ? 'stage4.cmp.yours' : 'stage4.cmp.truth') }}{{ t('punct.colon') }}{{ formatValue(r.value, effect) }}</text>
         <rect :x="Math.min(scale.x(0), scale.x(r.value))" :y="LABEL_H" :width="Math.max(2, Math.abs(scale.x(r.value) - scale.x(0)))" :height="BAR_H" :class="r.filled ? 'bar-yours' : 'bar-truth'" />
@@ -53,12 +54,10 @@ const verdictKey = computed(() => {
 
 <style scoped>
 .chart {
-  width: 100%;
-  height: auto;
   display: block;
 }
 .lbl {
-  font-size: 13px;
+  font-size: 14px;
   fill: var(--text, #1d2433);
 }
 .bar-yours {

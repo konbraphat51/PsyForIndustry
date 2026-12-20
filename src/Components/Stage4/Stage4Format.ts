@@ -29,7 +29,7 @@ export function formatVenue(dataset: ManyLabsDataset, venue: number): string {
   });
 }
 
-/** One-line description of a plan, e.g. "Prepaid tickets × C1 … × Everyone × …". */
+/** One-sentence description of a plan, e.g. 'Test "Prepaid tickets". Same venue, split by lottery. Who: Everyone; 1 venue, 20 people per version.' */
 export function formatPlan(plan: Plan, medianAge: number): string {
-  return [localize(stage4Effects[plan.effect].name), t(`stage4.comparison.${plan.comparison}.short`), t(`stage4.target.${plan.target}`, { age: medianAge }), t(`stage4.size.${plan.size}`)].join(' × ');
+  return t('stage4.plan.sentence', { effect: localize(stage4Effects[plan.effect].name), comparison: t(`stage4.comparison.${plan.comparison}.short`), target: t(`stage4.target.${plan.target}`, { age: medianAge }), size: t(`stage4.size.${plan.size}`) });
 }
