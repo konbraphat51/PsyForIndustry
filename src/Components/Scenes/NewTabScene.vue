@@ -1,4 +1,4 @@
-<!-- Scene: a browser where the email link replaces the home page (A) or opens beside it in a new tab (B). -->
+<!-- Scene: a browser where Hotmail replaces the MSN tab (A) or opens beside it in a new tab (B). -->
 <script setup lang="ts">
 defineProps<{ variant: 'A' | 'B' }>();
 </script>
@@ -7,8 +7,12 @@ defineProps<{ variant: 'A' | 'B' }>();
   <g>
     <rect x="10" y="10" width="180" height="90" rx="6" fill="#f3f5f8" stroke="#cfd6df" />
     <template v-if="variant === 'A'">
-      <rect x="16" y="15" width="62" height="16" rx="3" fill="#fff" stroke="#1f5fbf" />
-      <text x="47" y="26.5" text-anchor="middle" font-size="9" font-weight="700" fill="#1f5fbf">Hotmail</text>
+      <rect x="16" y="15" width="50" height="16" rx="3" fill="none" stroke="#9aa5b4" stroke-dasharray="3 2" />
+      <text x="41" y="26.5" text-anchor="middle" font-size="9" fill="#9aa5b4">MSN</text>
+      <line x1="28" y1="23" x2="54" y2="23" stroke="#9aa5b4" stroke-width="1.2" />
+      <text x="75" y="27" text-anchor="middle" font-size="10" fill="#5b6676">→</text>
+      <rect x="84" y="15" width="62" height="16" rx="3" fill="#fff" stroke="#1f5fbf" />
+      <text x="115" y="26.5" text-anchor="middle" font-size="9" font-weight="700" fill="#1f5fbf">Hotmail</text>
     </template>
     <template v-else>
       <rect x="16" y="15" width="62" height="16" rx="3" fill="#e3e7ec" stroke="#9aa5b4" />
