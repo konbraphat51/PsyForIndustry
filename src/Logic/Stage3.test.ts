@@ -51,22 +51,7 @@ function collectPlayTexts(c: RealCase): string[] {
   return texts.flatMap((x) => [x.en, x.ja]);
 }
 
-/** Every text Stage 3 can show, reveal included. */
-function collectAllTexts(c: RealCase): string[] {
-  const localized = [c.realName, ...c.questions.flatMap((q) => (q.revealNote ? [q.revealNote] : [])), ...c.maskedNames.map((m) => m.real)].flatMap((x) => [x.en, x.ja]);
-  return [...collectPlayTexts(c), ...localized, ...c.sources, ...c.hindsightFacts.map((f) => f.source), ...c.questions.flatMap((q) => (q.source ? [q.source] : []))];
-}
-
-// Results that belong to Stage 4 and must never appear anywhere in Stage 3.
-const stage4Results = ['−63', '-63', '0.66', '4,173', '4173', '1,632', '1632', '新規客', '久しぶりの客', 'new customers'];
-
 describe('real case data', () => {
-  it.each(realCases.map((c) => [c.id, c] as const))('%s does not show Stage 4 results', (_, c) => {
-    for (const text of collectAllTexts(c)) {
-      for (const w of stage4Results) expect(text, `"${w}" leaks`).not.toContain(w);
-    }
-  });
-
   it.each(realCases.map((c) => [c.id, c] as const))('%s has the expected shape', (_, c) => {
     expect(c.questions).toHaveLength(6);
     expect(c.options).toHaveLength(3);

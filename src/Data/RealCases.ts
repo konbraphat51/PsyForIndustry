@@ -222,25 +222,25 @@ export const realCases: RealCase[] = [
       {
         id: 'continue',
         label: { en: 'Keep spending at the same level', ja: '同じ規模で継続する' },
-        feedback: { en: 'At least the ads on search words with the company name were almost entirely wasted.', ja: '少なくとも社名を含む検索語の広告は、ほとんど無駄だった。' },
+        feedback: { en: 'A later experiment showed that most of the ad money went on customers who would have bought anyway, without the ads.', ja: '後の実験で、広告費の大部分は、広告がなくても買っていた客に使われていたと分かった。' },
       },
       {
         id: 'stop',
         label: { en: 'Stop all search ads', ja: '全面的に停止する' },
         feedback: {
-          en: 'For ads on search words with the company name, this turned out to be right. How the ads on general search words did, you will find out in Stage 4.',
-          ja: '社名を含む検索語の広告については、結果的に正しかった。一般的な検索語の広告がどうだったかは、ステージ4で確かめる。',
+          en: 'For ads on search words with the company name, this turned out to be right. But ads on general search words did work for new customers and customers who had not bought for a while. Stopping everything loses that effect too.',
+          ja: '社名を含む検索語の広告については、結果的に正しかった。ただし一般的な検索語の広告は、新規客や久しぶりの客には効いていた。全面停止ではその効果も失う。',
         },
       },
       {
         id: 'test',
         label: { en: 'Turn the ads off in some areas or on some search engines, compare, then decide', ja: '一部の地域や検索エンジンで広告を止めて比較してから判断する' },
-        feedback: { en: 'This is what the company actually did. It showed that the ads on search words with the company name were not needed.', ja: '実際にこの会社が行ったこと。その結果、社名を含む検索語の広告は不要だと分かった。' },
+        feedback: { en: 'This is what the company actually did. It showed which parts of the other two decisions were right and which were wrong.', ja: '実際にこの会社が行ったこと。そこから、ほかの 2 つの判断の正しい部分と誤った部分が見分けられた。' },
       },
     ],
     outcome: {
-      en: 'In March 2012, the company ran an experiment on Yahoo! and MSN that stopped the ads on search words with the company name. 99.5% of the clicks that no longer came through the ads came back through the normal (free) search results instead. The ads on search words with the company name had almost no effect. A comparison experiment was also run on ads for general search words. You will check its result in Stage 4.',
-      ja: '2012年3月、Yahoo! と MSN で、社名を含む検索語への広告を止める実験を行った。広告経由で来なくなったクリックの 99.5% は、通常の（無料の）検索結果経由で戻ってきた。社名を含む検索語の広告は、ほとんど効果がなかった。一般的な検索語の広告についても比較実験が行われた。その結果はステージ4で確かめる。',
+      en: 'In 2012, the company ran experiments that switched the ads off and compared. The real effect of the search ads was only a small fraction of what the no-experiment estimate said. The ROI of ads on general search words was estimated at −63% (95% confidence interval: −124% to −3%).',
+      ja: '2012年に広告を止めて比較する実験を行った結果、実験を使わない推計に比べ、検索広告の実際の効果はごく一部にすぎなかった。一般的な検索語への広告の ROI は −63%（95%信頼区間 −124%〜−3%）と推定された。',
     },
     hindsightFacts: [
       {
@@ -249,6 +249,27 @@ export const realCases: RealCase[] = [
           ja: '2012年3月、Yahoo! と MSN で社名を含む検索語への広告を停止した。広告経由で来なくなったクリックの 99.5% は、通常の検索結果経由で戻ってきた。',
         },
         source: 'Blake, Nosko & Tadelis (2015), Sec. 2',
+      },
+      {
+        text: {
+          en: 'Ads on general search words were stopped for 60 days in 68 of 210 US areas and compared with the areas that kept the ads. The sales increase from the ads was only 0.66% (95% confidence interval: −0.42% to 1.74%).',
+          ja: '一般的な検索語の広告は、米国 210 地域のうち 68 地域で 60 日間停止し、広告を続けた地域と比べた。広告による売上の増加は 0.66%（95%信頼区間 −0.42%〜1.74%）にとどまった。',
+        },
+        source: 'Blake, Nosko & Tadelis (2015), Sec. 3, Table 1',
+      },
+      {
+        text: {
+          en: 'The ads had an effect on users who had bought nothing in the past year or had not bought for a while. For regulars who buy often, the effect was almost zero.',
+          ja: '広告の効果が見られたのは、過去 1 年に購入がなかった利用者や、しばらく購入していなかった利用者だった。頻繁に買う常連客ではほぼゼロだった。',
+        },
+        source: 'Blake, Nosko & Tadelis (2015), Fig. 4',
+      },
+      {
+        text: {
+          en: 'The areas were not split purely at random; past sales trends were taken into account (a design close to a difference-in-differences analysis).',
+          ja: '地域の割り当ては純粋な無作為ではなく、過去の売上の動きを考慮して分けている（差の差分析に近い設計）。',
+        },
+        source: 'Blake, Nosko & Tadelis (2015), Sec. 3.1',
       },
     ],
     maskedNames: [{ masked: { en: 'We / our company name', ja: '当社／（社名）' }, real: { en: 'eBay', ja: 'eBay' } }],
