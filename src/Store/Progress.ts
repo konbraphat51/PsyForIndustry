@@ -8,10 +8,10 @@ import type { Stage3Answer } from '../Logic/Stage3';
 import type { Plan, PlanRun } from '../Stage4/Plan.ts';
 import { MISSIONS, type MissionId } from '../Stage4/Missions.ts';
 
-/** Stage 4 tab: free play or one of the missions. */
+/** Stage 4 tab: free play or one of the challenges. */
 export type Stage4Mode = 'free' | MissionId;
 
-/** The latest run shown in a tab; missions hide the breakdown until `judged`. */
+/** The latest run shown in a tab; in a challenge it is judged as soon as it runs. */
 export type Stage4Shown = { run: PlanRun; judged: boolean; passed: boolean | null };
 
 /** Everything the participant has done, persisted in localStorage. */
@@ -42,7 +42,7 @@ export type Progress = {
 function createStage4State(): Progress['stage4'] {
   const free: Plan = { effect: 'sunk', comparison: 'c1', target: 'all', size: 'oneVenue20' };
   return {
-    mode: 'free',
+    mode: 'hit',
     plans: { free, hit: { ...free, effect: MISSIONS.hit.effect }, fool: { ...free, effect: MISSIONS.fool.effect }, fix: { ...MISSIONS.fix.bossPlan } },
     shown: { free: null, hit: null, fool: null, fix: null },
     history: {},

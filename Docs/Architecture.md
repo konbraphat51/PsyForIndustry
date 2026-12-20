@@ -174,20 +174,17 @@ sequenceDiagram
   participant Plan as Stage4/Plan
   participant Mission as Stage4/Missions
   participant Store as Progress
-  User->>View: pick a tab (free / M1 / M2 / M3) and one card per slot
-  User->>View: "Run" (or "Run the same plan again")
+  User->>View: pick a challenge tab (1 / 2 / 3 / free play) and the comparison, size (and optionally target) choices
+  User->>View: "Try it" (or "Try the same plan again"; free play also has "10 more times")
   View->>Plan: runPlan(dataset, plan, nextSeed++)
   Plan-->>View: estimate, venues, group sizes, five-part breakdown
   View->>Store: shown run, history per plan key, tried plans, last run
-  alt free play
-    View-->>User: result, dot plot of past runs, waterfall of the five parts
-  else mission
-    View-->>User: result and dot plot only
-    User->>View: "Judge this result"
-    View->>Mission: judgeMission(mission, run)
-    View->>Store: cleared missions
-    View-->>User: verdict, then the waterfall
+  opt challenge
+    View->>Mission: judgeMission(mission, run) right away
+    View->>Store: cleared challenges
+    View-->>User: pass/fail with its numbers
   end
+  View-->>User: result next to the true effect, biggest cause of the gap, dot plot of past runs, waterfall of the five parts (folded)
 ```
 
 How one run is computed (all in `src/Stage4/Plan.ts`, display units = percentage points or the 1–9 scale):

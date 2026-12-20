@@ -3,7 +3,7 @@ import { EFFECT_IDS, type ManyLabsDataset } from './Dataset.ts';
 import { createTargetFilter, findMedianAge, TARGET_IDS } from './Targets.ts';
 import { groupArmsByVenue } from './VenueArms.ts';
 import { createSeededRandom, drawWithoutReplacement } from './Sampling.ts';
-import { COMPARISON_IDS, computeTrueEffect, countChangedSlots, runPlan, SIZE_IDS, sumBreakdown, type Plan, type PlanRun } from './Plan.ts';
+import { COMPARISON_IDS, computeTrueEffect, countChangedSlots, findLargestCause, runPlan, SIZE_IDS, sumBreakdown, type Plan, type PlanRun } from './Plan.ts';
 import { judgeFix, judgeFool, judgeHit } from './Missions.ts';
 import realData from '../Data/ManyLabs1.json';
 
@@ -175,5 +175,12 @@ describe('missions', () => {
   it('counts changed card slots', () => {
     expect(countChangedSlots(basePlan, basePlan)).toBe(0);
     expect(countChangedSlots(basePlan, { ...basePlan, comparison: 'c2', size: 'oneVenue20' })).toBe(2);
+  });
+});
+
+describe('findLargestCause', () => {
+  it('picks the part with the largest absolute value, ignoring the true effect', () => {
+    expect(findLargestCause({ trueEffect: 50, targetShift: 1, venueShift: -3, comparisonBias: 2, chance: 0.5 })).toBe('venueShift');
+    expect(findLargestCause({ trueEffect: 0, targetShift: 0, venueShift: 0, comparisonBias: -9, chance: 8 })).toBe('comparisonBias');
   });
 });

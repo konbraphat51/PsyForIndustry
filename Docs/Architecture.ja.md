@@ -103,20 +103,17 @@ sequenceDiagram
   participant Plan as Stage4/Plan
   participant Mission as Stage4/Missions
   participant Store as Progress
-  User->>View: タブ（自由／M1／M2／M3）と、枠ごとのカードを選ぶ
-  User->>View: 「実行」（または「同じ計画でもう一度」）
+  User->>View: チャレンジのタブ（1／2／3／自由）と、比較相手・人数（任意で対象）を選ぶ
+  User->>View: 「試す」（または「同じ計画でもう一度試す」。自由モードは「あと 10 回」もある）
   View->>Plan: runPlan(dataset, plan, nextSeed++)
   Plan-->>View: 推計、会場、各群の人数、5 項の内訳
   View->>Store: 表示中の結果、計画ごとの履歴、試した計画、最後の結果
-  alt 自由モード
-    View-->>User: 結果、過去の結果の点グラフ、5 項の滝グラフ
-  else ミッション
-    View-->>User: 結果と点グラフのみ
-    User->>View: 「この結果で判定する」
-    View->>Mission: judgeMission(mission, run)
-    View->>Store: クリアしたミッション
-    View-->>User: 判定、その後に滝グラフ
+  opt チャレンジ
+    View->>Mission: judgeMission(mission, run)（その場で判定）
+    View->>Store: クリアしたチャレンジ
+    View-->>User: 合否と、その根拠の数値
   end
+  View-->>User: 本当の効果と並べた結果、ずれのいちばん大きい原因、過去の結果の点グラフ、5 項の滝グラフ（折りたたみ）
 ```
 
 1 回の実行の計算（すべて `src/Stage4/Plan.ts`。単位はポイントまたは 9 段階の尺度）：

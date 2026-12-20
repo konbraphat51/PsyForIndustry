@@ -1,10 +1,11 @@
-<!-- The estimate of one run in large type, with the venues and group sizes that were used. -->
+<!-- One run: your result in large type, next to the true effect, with the biggest cause of the gap and (folded) the venues and group sizes used. -->
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { ManyLabsDataset } from '../../Stage4/Dataset.ts';
-import { SAMPLE_PER_GROUP, type PlanRun } from '../../Stage4/Plan.ts';
+import { CLOSE_RATIO, findLargestCause, SAMPLE_PER_GROUP, type PlanRun } from '../../Stage4/Plan.ts';
 import { stage4Effects } from '../../Data/Stage4Effects';
 import { formatValue, formatVenue } from './Stage4Format';
+import TruthCompare from './TruthCompare.vue';
 import { localize } from '../../I18n/LocalizedText';
 import { t } from '../../I18n/Translate';
 
@@ -22,6 +23,12 @@ const venueLines = computed(() => {
 });
 
 /** True when some venue had fewer than 20 people in a group, so everyone there was used. */
+const cause = computed(() => {
+  const b = props.run.breakdown;
+  const id = findLargestCause(b);
+  return Math.abs(b[id]) < CLOSE_RATIO * Math.abs(b.trueEffect) ? null : id;
+});
+
 const isShort = computed(() => {
   const { run } = props;
   if (run.plan.size === 'oneVenueAll') return false;
@@ -34,11 +41,18 @@ const isShort = computed(() => {
     <p class="label">{{ t('stage4.result.title') }}</p>
     <p class="big">{{ formatValue(run.estimate, run.plan.effect) }}</p>
     <p class="muted">{{ t('stage4.result.meaning', { outcome: localize(stage4Effects[run.plan.effect].outcome) }) }}</p>
-    <ul>
-      <li v-for="line in venueLines" :key="line">{{ line }}</li>
-      <li>{{ t('stage4.result.counts', { treatment: run.treatmentCount, comparison: run.comparisonCount }) }}</li>
-    </ul>
-    <p v-if="isShort" class="muted">{{ t('stage4.result.short') }}</p>
+    <TruthCompare :estimate="run.estimate" :truth="run.breakdown.trueEffect" :effect="run.plan.effect" />
+    <h3>{{ t('stage4.why.title') }}</h3>
+    <p v-if="cause">{{ t('stage4.why.body', { part: t(`stage4.part.${cause}`), value: formatValue(run.breakdown[cause], run.plan.effect), meaning: t(`stage4.part.${cause}.meaning`) }) }}</p>
+    <p v-else>{{ t('stage4.why.close') }}</p>
+    <details>
+      <summary>{{ t('stage4.more.used') }}</summary>
+      <ul>
+        <li v-for="line in venueLines" :key="line">{{ line }}</li>
+        <li>{{ t('stage4.result.counts', { treatment: run.treatmentCount, comparison: run.comparisonCount }) }}</li>
+      </ul>
+      <p v-if="isShort" class="muted">{{ t('stage4.result.short') }}</p>
+    </details>
   </div>
 </template>
 

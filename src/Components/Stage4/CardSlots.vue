@@ -1,4 +1,4 @@
-<!-- The four card slots (effect, comparison, target, size); one toggle per card, keyboard operable. -->
+<!-- Choice groups for the plan (effect, comparison, target, size); `only` picks which ones to show. One toggle per choice, keyboard operable. -->
 <script setup lang="ts">
 import { EFFECT_IDS } from '../../Stage4/Dataset.ts';
 import { TARGET_IDS } from '../../Stage4/Targets.ts';
@@ -9,7 +9,7 @@ import { t } from '../../I18n/Translate';
 
 type Slot = keyof Plan;
 
-const props = defineProps<{ plan: Plan; medianAge: number; lockedSlots: Slot[] }>();
+const props = defineProps<{ plan: Plan; medianAge: number; lockedSlots: Slot[]; only: Slot[] }>();
 const emit = defineEmits<{ change: [plan: Plan] }>();
 
 /** Cards of each slot with their labels and optional hints. */
@@ -28,7 +28,7 @@ function choose(slot: Slot, id: string) {
 
 <template>
   <div class="slots">
-    <fieldset v-for="s in slots" :key="s.slot" class="slot" :disabled="lockedSlots.includes(s.slot)">
+    <fieldset v-for="s in slots.filter((x) => only.includes(x.slot))" :key="s.slot" class="slot" :disabled="lockedSlots.includes(s.slot)">
       <legend>
         {{ t(`stage4.slot.${s.slot}`) }}<span v-if="lockedSlots.includes(s.slot)" class="muted"> {{ t('stage4.slot.locked') }}</span>
       </legend>

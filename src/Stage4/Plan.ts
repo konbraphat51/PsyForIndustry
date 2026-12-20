@@ -162,3 +162,15 @@ export function runPlan(dataset: ManyLabsDataset, plan: Plan, seed: number): Pla
 export function sumBreakdown(b: Breakdown): number {
   return b.trueEffect + b.targetShift + b.venueShift + b.comparisonBias + b.chance;
 }
+
+/** The parts of a result that can push it away from the true effect. */
+export type CauseId = 'targetShift' | 'venueShift' | 'comparisonBias' | 'chance';
+
+/** Ratio of the largest cause to the true effect below which a result counts as close to it. */
+export const CLOSE_RATIO = 0.1;
+
+/** The part with the largest absolute size among the four that move a result away from the true effect. */
+export function findLargestCause(b: Breakdown): CauseId {
+  const causes: CauseId[] = ['targetShift', 'venueShift', 'comparisonBias', 'chance'];
+  return causes.reduce((best, id) => (Math.abs(b[id]) > Math.abs(b[best]) ? id : best));
+}
