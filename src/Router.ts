@@ -10,7 +10,6 @@ export const router = createRouter({
     { path: '/stage1', component: () => import('./Views/Stage1View.vue') },
     { path: '/stage2', component: () => import('./Views/Stage2View.vue') },
     { path: '/stage3', component: () => import('./Views/Stage3View.vue') },
-    { path: '/stage4', component: () => import('./Views/Stage4View.vue') },
     { path: '/summary', component: () => import('./Views/SummaryView.vue') },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],

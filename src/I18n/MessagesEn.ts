@@ -222,7 +222,6 @@ export const messagesEn = {
   'stage4.comparison.title': 'Compare the results',
   'stage4.comparison.prediction': 'Your guess ({bin}) was closest to the result of {methods}.',
   'stage4.comparison.decision': 'You decided at {method}: "{verdict}".',
-  'stage4.comparison.actual': '{label}: {description}',
   'stage4.comparison.notes': 'Please keep in mind',
   'stage4.criterionLine': 'Your criterion {value}',
   'stage4.numberLine': 'Number line of the results',

@@ -96,8 +96,7 @@ function switchCase(i: number) {
     </div>
   </template>
 
-  <p v-if="allDone" class="row">
-    <RouterLink to="/stage4" class="btn primary">{{ t('stage3.toStage4') }}</RouterLink>
-    <RouterLink to="/summary" class="btn">{{ t('stage3.toSummary') }}</RouterLink>
+  <p v-if="allDone">
+    <RouterLink to="/summary" class="btn primary">{{ t('stage3.toSummary') }}</RouterLink>
   </p>
 </template>

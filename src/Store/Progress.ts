@@ -5,7 +5,6 @@ import { STORAGE_KEY } from '../Config';
 import type { Prediction } from '../Types';
 import type { SwapTrial } from '../Logic/Stage2';
 import type { Stage3Answer } from '../Logic/Stage3';
-import type { Stage4Run } from '../Logic/Stage4';
 
 /** Everything the participant has done, persisted in localStorage. */
 export type Progress = {
@@ -19,7 +18,6 @@ export type Progress = {
     aborted: boolean;
   };
   stage3: { answers: Record<string, Stage3Answer> }; // keyed by case id
-  stage4: { current: string | null; runs: Record<string, Stage4Run> }; // runs keyed by case id; a locked criterion is never edited
 };
 
 /** Creates a blank progress object. */
@@ -28,7 +26,6 @@ export function createEmptyProgress(): Progress {
     stage1: { answers: {} },
     stage2: { choices: {}, plan: null, reasons: {}, noticed: {}, phase: 'intro', aborted: false },
     stage3: { answers: {} },
-    stage4: { current: null, runs: {} },
   };
 }
 
@@ -44,7 +41,6 @@ function loadProgress(): Progress {
         stage2: { ...base.stage2, ...parsed.stage2 },
         // Saves from the old memo-tagging stage 3 have no `answers`; drop them.
         stage3: parsed.stage3?.answers ? { ...base.stage3, ...parsed.stage3 } : base.stage3,
-        stage4: { ...base.stage4, ...parsed.stage4 },
       };
     }
   } catch {
@@ -69,7 +65,7 @@ watch(
 );
 
 /** Clears the saved answers of one stage. */
-export function resetStage(stage: 'stage1' | 'stage2' | 'stage3' | 'stage4'): void {
+export function resetStage(stage: 'stage1' | 'stage2' | 'stage3'): void {
   Object.assign(progress[stage], createEmptyProgress()[stage]);
 }
 

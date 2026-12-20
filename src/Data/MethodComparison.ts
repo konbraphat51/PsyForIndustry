@@ -17,14 +17,14 @@ export const methodComparisonCases: MethodComparisonCase[] = [
       ja: 'ステージ3で、社名を含む検索語の広告はほとんど無駄だったと分かった。では、残りの一般的な検索語（例：「中古 ギター」）への広告はどうか。あなたはこれを検証する担当者だ。',
     },
     criterionName: { en: 'ROI', ja: 'ROI' },
-    criterionPrompt: { en: 'To keep the ads on general search words, what is the lowest ROI you need?', ja: '一般的な検索語の広告を続けるには、ROI が最低何%必要か？' },
+    criterionPrompt: { en: 'To keep the ads on general search words, what is the lowest ROI you need?', ja: '一般的な検索語の広告を続けるには、ROI が最低何%必要か' },
     criterionHelp: {
       en: 'In this case, ROI shows how much sales went up compared with the ad spending (calculated on sales, not profit). 0% means sales went up by the same amount as the ad spending. Below 0%, the ads do not even earn back their cost in sales.',
       ja: 'この事例の ROI は、広告費に対して売上がどれだけ増えたかを示す（利益ではなく売上で計算）。0% なら、広告費と同じ額だけ売上が増えたことを意味する。0% を下回ると、広告費を売上ですら取り戻せていない。',
     },
     criterionRange: { min: -100, max: 300, step: 5, initial: 0 },
     verdictLabels: { meets: { en: 'continue', ja: '継続' }, fails: { en: 'stop', ja: '停止' } },
-    predictionPrompt: { en: 'What do you think the result will be?', ja: '結果はどのくらいになると思うか？' },
+    predictionPrompt: { en: 'What do you think the result will be?', ja: '結果はどのくらいになると思うか' },
     predictionBins: [
       { id: 'below-0', label: { en: '−100% to 0%', ja: '−100〜0%' }, min: -100, max: 0 },
       { id: '0-100', label: { en: '0% to 100%', ja: '0〜100%' }, min: 0, max: 100 },
@@ -32,7 +32,7 @@ export const methodComparisonCases: MethodComparisonCase[] = [
       { id: '500-2000', label: { en: '500% to 2,000%', ja: '500〜2,000%' }, min: 500, max: 2000 },
       { id: 'over-2000', label: { en: '2,000% or more', ja: '2,000% 以上' }, min: 2000, max: null },
     ],
-    axis: { min: -150, max: 300, ticks: [-100, 0, 100, 200, 300] },
+    axis: { min: -150, max: 300, ticks: [-150, -100, -50, 0, 50, 100, 150, 200, 250, 300] },
     estimates: [
       {
         id: 'raw-data',
@@ -136,11 +136,11 @@ export const methodComparisonCases: MethodComparisonCase[] = [
     criterionName: { en: "Challenger B's vote share", ja: '挑戦者Bの得票率' },
     criterionPrompt: {
       en: 'If the forecast of Challenger B\'s vote share (as a share of the two main parties) is at least what %, will you put "Challenger B will win" on the cover?',
-      ja: '挑戦者Bの得票率（二大政党の中での割合）の予測が何%以上なら、表紙に『挑戦者Bの勝利』を載せるか？',
+      ja: '挑戦者Bの得票率（二大政党の中での割合）の予測が何%以上なら、表紙に『挑戦者Bの勝利』を載せるか',
     },
     criterionHelp: null,
     criterionRange: { min: 45, max: 70, step: 1, initial: 50 },
-    verdictLabels: { meets: { en: 'put it on the cover', ja: '掲載' }, fails: { en: 'do not put it on the cover', ja: '見送り' } },
+    verdictLabels: { meets: { en: 'put it on the cover', ja: '載せる' }, fails: { en: 'do not put it on the cover', ja: '載せない' } },
     predictionPrompt: null,
     predictionBins: null,
     axis: { min: 30, max: 70, ticks: [30, 40, 50, 60, 70] },
@@ -159,7 +159,7 @@ export const methodComparisonCases: MethodComparisonCase[] = [
         id: 'other-forecast',
         label: { en: "Method B: Organization X's forecast", ja: '方法B：調査機関Xの予測' },
         description: {
-          en: 'The pre-election forecast of Organization X, which used a different method. Of the two-party vote: Incumbent A 55.7% (Challenger B 44.3%).',
+          en: "The pre-election forecast of Organization X, which used a different method. Of the two-party vote: Incumbent A 55.7% (Challenger B 44.3%).",
           ja: '別の手法で調べた調査機関Xの選挙前予測。二大政党の得票のうち、現職A 55.7%（挑戦者B 44.3%）。',
         },
         effortText: null,
@@ -186,7 +186,10 @@ export const methodComparisonCases: MethodComparisonCase[] = [
       { masked: { en: 'Challenger B', ja: '挑戦者B' }, real: { en: 'Alf Landon', ja: 'アルフ・ランドン' } },
       { masked: { en: 'Organization X', ja: '調査機関X' }, real: { en: 'Gallup', ja: 'ギャラップ' } },
     ],
-    sources: ['Lusinchi, D. (2012). "President" Landon and the 1936 Literary Digest Poll: Were Automobile and Telephone Owners to Blame? Social Science History, 36(1), 23–54. p. 44 and the figures in its tables.', 'The Literary Digest (1936, October 31). Final tally (Landon 1,293,669; Roosevelt 972,897).'],
+    sources: [
+      'Lusinchi, D. (2012). "President" Landon and the 1936 Literary Digest Poll: Were Automobile and Telephone Owners to Blame? Social Science History, 36(1), 23–54. p. 44 and the figures in its tables.',
+      'The Literary Digest (1936, October 31). Final tally (Landon 1,293,669; Roosevelt 972,897).',
+    ],
     sourceNote: null,
   },
 ];
