@@ -90,7 +90,7 @@ const sources = ['Johansson, Hall, Sikström & Olsson (2005) Science 310:116–1
 
   <div v-if="s2.phase === 'intro'" class="card">
     <p v-if="s2.aborted" class="ng">{{ t('stage2.aborted') }}</p>
-    <p v-html="t('stage2.intro.warning')"></p>
+    <p v-html="t('stage2.intro.warning.html')"></p>
     <p>{{ t('stage2.intro.body', { total: designPairs.length }) }}</p>
     <div class="row">
       <button class="primary" @click="start">{{ t('common.start') }}</button>
@@ -117,7 +117,7 @@ const sources = ['Johansson, Hall, Sikström & Olsson (2005) Science 310:116–1
       <button class="quiet" @click="abort">{{ t('common.abort') }}</button>
     </div>
     <div class="card">
-      <p v-html="t('stage2.reason.intro')"></p>
+      <p v-html="t('stage2.reason.intro.html')"></p>
       <div class="grid2">
         <div style="border: 3px solid var(--primary); border-radius: 12px; padding: 6px">
           <div class="badge real">{{ t('stage2.reason.chosen') }}</div>
@@ -141,7 +141,7 @@ const sources = ['Johansson, Hall, Sikström & Olsson (2005) Science 310:116–1
   <template v-else-if="s2.phase === 3 && s2.plan">
     <div class="card">
       <h2 style="margin-top: 0">{{ t('stage2.phase3.title') }}</h2>
-      <p v-html="t('stage2.phase3.question', { n: s2.plan.length })"></p>
+      <p v-html="t('stage2.phase3.question.html', { n: s2.plan.length })"></p>
       <div v-for="tr in s2.plan" :key="tr.pairId" class="card">
         <div>{{ t('stage2.phase3.pair', { hint: localize(pairOf(tr.pairId).hint) }) }}</div>
         <div class="muted">{{ t('stage2.phase3.yourReason', { reason: s2.reasons[tr.pairId] }) }}</div>

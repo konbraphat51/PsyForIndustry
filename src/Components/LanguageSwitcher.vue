@@ -17,4 +17,7 @@ const names = { en: 'English', ja: '日本語' } as const;
   display: flex;
   gap: 6px;
 }
+.lang button {
+  white-space: nowrap;
+}
 </style>

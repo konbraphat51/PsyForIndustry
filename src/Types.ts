@@ -6,10 +6,17 @@ export type Winner = 'A' | 'B' | 'none';
 /** Self-rated confidence, 1 (low) to 3 (high). */
 export type Confidence = 1 | 2 | 3;
 
+/** Which picture is drawn for the two variants of a case. */
+export type CaseScene = 'adHeadline' | 'buttonColor' | 'emailSubject' | 'formFields' | 'popup';
+
 /** One case of the Stage 1 prediction game. */
 export type Case = {
   id: string;
-  title: LocalizedText;
+  title: LocalizedText; // phrased as a question to the player
+  context: LocalizedText; // the situation: who tried what, without revealing the result
+  scene: CaseScene;
+  nameA: LocalizedText; // short name of variant A
+  nameB: LocalizedText;
   variantA: LocalizedText; // description
   variantB: LocalizedText;
   metric: LocalizedText; // e.g. "ad revenue"

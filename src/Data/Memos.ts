@@ -1,18 +1,18 @@
 // The Stage 3 decision memos with their planted bugs (each bug = sentence(s) + the question left unanswered).
 import type { Memo } from '../Types';
 
-/** The two memos of the debugging exercise. */
+/** The two memos of the "spot the weak points" exercise. */
 export const memos: Memo[] = [
   {
     id: 'memo-chat',
-    title: { en: 'Rolling out AI chat support company-wide', ja: 'AI チャットサポートの全社展開' },
+    title: { en: 'Memo: Roll out AI chat support to every product?', ja: 'メモ：AI チャットサポートを全製品に広げる' },
     level: '☆',
     sentences: [
-      { id: 'S1', text: { en: 'In April we introduced AI chat support to our inquiry desk.', ja: '当社は 4 月に問い合わせ窓口へ AI チャットサポートを導入した。' } },
-      { id: 'S2', text: { en: 'The inquiry resolution rate in April improved by 15% over the previous month.', ja: '4 月の問い合わせ解決率は前月比で 15% 向上した。' } },
-      { id: 'S3', text: { en: 'In the same month of April, we also published a complete revision of the FAQ pages.', ja: '同じ 4 月には FAQ ページの全面改訂も公開している。' } },
-      { id: 'S4', text: { en: 'Before the launch we had 10 employees of the development department try it, and all of them answered "easy to use".', ja: '導入前に開発部の社員 10 名に試用してもらったところ、全員が「使いやすい」と回答した。' } },
-      { id: 'S5', text: { en: 'From the above, the effect of AI chat support is clear, and from next month we will roll it out to the inquiry desks of all products.', ja: '以上から、AI チャットサポートの効果は明らかであり、来月から全製品の窓口に展開する。' } },
+      { id: 'S1', text: { en: 'In April, we added AI chat support to our customer help desk.', ja: '4 月に、お客様の問い合わせ窓口へ AI チャットサポートを導入した。' } },
+      { id: 'S2', text: { en: 'In April, the share of inquiries that got resolved was 15% higher than in March.', ja: '4 月は、問い合わせが解決した割合が 3 月より 15% 上がった。' } },
+      { id: 'S3', text: { en: 'Also in April, we completely rewrote the FAQ pages.', ja: 'なお、同じ 4 月には「よくある質問」ページも全面的に作り直している。' } },
+      { id: 'S4', text: { en: 'Before the launch, 10 people from our development team tried it, and all of them said it was "easy to use".', ja: '導入前に開発部の社員 10 人に試してもらったところ、全員が「使いやすい」と答えた。' } },
+      { id: 'S5', text: { en: 'So AI chat support clearly works, and we will roll it out to the help desks of all products next month.', ja: 'よって AI チャットサポートの効果は明らかなので、来月から全製品の窓口に広げる。' } },
     ],
     bugs: [
       {
@@ -20,8 +20,8 @@ export const memos: Memo[] = [
         sentenceIds: ['S2', 'S3'],
         question: 'comparison',
         explanation: {
-          en: 'The FAQ pages were also revised in the same period, so we cannot tell whether the better resolution rate comes from AI chat or from the FAQ. The change of fiscal year may also have changed the kinds of inquiries. (Tagging either S2 or S3 counts as correct.)',
-          ja: '同じ時期に FAQ ページの改訂も行われており、解決率の向上が AI チャットの効果か FAQ の効果か切り分けられません。年度の切り替わりで問い合わせの種類が変わった可能性もあります。（S2 と S3 のどちらに付けても正解）',
+          en: 'The FAQ pages changed in the same month, so we cannot tell whether AI chat or the new FAQ made the difference. April is also the start of the business year in Japan, so the kinds of inquiries may simply have changed. (Choosing either S2 or S3 counts as correct.)',
+          ja: '同じ月に「よくある質問」も作り直しているので、解決率が上がったのが AI チャットのおかげなのか、FAQ のおかげなのか区別できません。4 月は年度の変わり目なので、問い合わせの中身自体が変わった可能性もあります。（S2・S3 のどちらを選んでも正解）',
         },
       },
       {
@@ -29,8 +29,8 @@ export const memos: Memo[] = [
         sentenceIds: ['S4'],
         question: 'target',
         explanation: {
-          en: 'Development staff know the product well and do not represent customers. It has to be tried with real customers.',
-          ja: '開発部の社員は製品に詳しく、顧客を代表しません。本当の顧客で試す必要があります。',
+          en: 'The development team knows the product inside out — they are nothing like ordinary customers. It needs to be tried with real customers.',
+          ja: '開発部の社員は製品を知り尽くしていて、ふつうのお客さんとはまったく違います。本当のお客さんで試す必要があります。',
         },
       },
       {
@@ -38,8 +38,8 @@ export const memos: Memo[] = [
         sentenceIds: ['S4'],
         question: 'metric',
         explanation: {
-          en: '"Easy to use" is self-reported (words). It does not measure whether inquiries were actually resolved (behaviour).',
-          ja: '「使いやすい」は自己報告（言葉）です。実際に問い合わせが解決できたか（行動）を測っていません。',
+          en: '"Easy to use" is just what people said. It does not show whether their problems actually got solved.',
+          ja: '「使いやすい」は本人の感想（言葉）にすぎません。実際に困りごとが解決したか（行動）は測っていません。',
         },
       },
       {
@@ -47,27 +47,27 @@ export const memos: Memo[] = [
         sentenceIds: ['S2'],
         question: 'trials',
         explanation: {
-          en: 'It is a single month-over-month comparison. It cannot rule out month-to-month variation or coincidence.',
-          ja: '1 か月に 1 回の前月比較だけです。月ごとのばらつきや偶然の可能性を排除できません。',
+          en: 'This is just one month compared with the month before. Numbers go up and down every month anyway, so it could be luck.',
+          ja: '「先月と比べて 1 回」だけです。数字は毎月ある程度上下するものなので、たまたまかもしれません。',
         },
       },
     ],
     note: {
-      en: 'S1 is a statement of fact and S5 is the conclusion, so the sentences themselves have no problem. However, S5 inherits all the problems above, so "the effect is clear" does not hold.',
-      ja: 'S1 は事実の記述、S5 は結論文なので、文自体には問題がありません。ただし S5 は上記の問題をすべて引き継いでおり、「効果は明らか」とは言えません。',
+      en: 'S1 just states a fact, and S5 is the conclusion, so these sentences are fine on their own. But S5 is built on all the weak points above, so "clearly works" is going too far.',
+      ja: 'S1 は事実を書いているだけ、S5 は結論なので、文そのものに問題はありません。ただし S5 は上の弱点をすべて抱えたまま「効果は明らか」と言い切っており、言い過ぎです。',
     },
   },
   {
     id: 'memo-package',
-    title: { en: 'Adopting the new package design', ja: '新パッケージデザインの採用' },
+    title: { en: 'Memo: Go with package design B?', ja: 'メモ：新商品のパッケージを B 案に決める' },
     level: '☆☆',
     sentences: [
-      { id: 'T1', text: { en: "We compared design A and design B for the new product's package.", ja: '新商品のパッケージについて、A 案と B 案を比較した。' } },
-      { id: 'T2', text: { en: 'We showed both designs to 50 visitors at an industry trade-show booth, and 62% said "I would rather have design B".', ja: '業界展示会のブースで来場者 50 名に両案を見せたところ、62% が「B 案の方が欲しい」と答えた。' } },
-      { id: 'T3', text: { en: 'In addition, we trial-sold design B for one week at one directly operated store.', ja: 'さらに、直営店 1 店舗で 1 週間、B 案を試験販売した。' } },
-      { id: 'T4', text: { en: 'Design B was placed on a shelf at eye level next to our best sellers, while design A stayed on the lower shelf as before.', ja: 'B 案は売れ筋商品と同じ目線の高さの棚に、A 案は従来どおり下段に置いた。' } },
-      { id: 'T5', text: { en: 'In the trial week, design B sold more than design A.', ja: '試験販売の週は B 案の販売数が A 案を上回った。' } },
-      { id: 'T6', text: { en: 'Therefore we formally adopt design B.', ja: 'したがって B 案を正式採用する。' } },
+      { id: 'T1', text: { en: 'We compared two package designs, A and B, for the new product.', ja: '新商品のパッケージについて、A 案と B 案を比べた。' } },
+      { id: 'T2', text: { en: 'At our booth at an industry trade show, we showed both designs to 50 visitors, and 62% said "I would rather buy B".', ja: '業界の展示会のブースで、来場者 50 人に両方を見せたところ、62% が「B 案の方が欲しい」と答えた。' } },
+      { id: 'T3', text: { en: 'We also test-sold design B for one week at one of our own stores.', ja: 'さらに、直営店 1 店舗で 1 週間、B 案を試しに売ってみた。' } },
+      { id: 'T4', text: { en: 'Design B was placed at eye level next to our best sellers, while design A stayed on the bottom shelf as usual.', ja: 'B 案は売れ筋商品と並べて目の高さの棚に、A 案はいつもどおり下の段に置いた。' } },
+      { id: 'T5', text: { en: 'That week, design B sold more than design A.', ja: 'その週は、B 案の方が A 案より多く売れた。' } },
+      { id: 'T6', text: { en: 'So we will go with design B.', ja: 'よって B 案を正式に採用する。' } },
     ],
     bugs: [
       {
@@ -75,8 +75,8 @@ export const memos: Memo[] = [
         sentenceIds: ['T2'],
         question: 'target',
         explanation: {
-          en: 'Trade-show visitors are industry insiders, not ordinary shoppers.',
-          ja: '展示会の来場者は業界関係者で、一般の購買者ではありません。',
+          en: 'People at an industry trade show are industry insiders, not the shoppers who will actually buy it.',
+          ja: '業界の展示会に来るのは業界の人たちで、実際に店で買うふつうのお客さんではありません。',
         },
       },
       {
@@ -84,8 +84,8 @@ export const memos: Memo[] = [
         sentenceIds: ['T2'],
         question: 'metric',
         explanation: {
-          en: '"I would rather have it" is words, not purchasing behaviour.',
-          ja: '「欲しい」は言葉であって、購買行動ではありません。',
+          en: '"I would rather buy B" is just what people said. Saying it is not the same as paying for it.',
+          ja: '「欲しい」は口で言っただけです。実際にお金を出して買うかどうかは別の話です。',
         },
       },
       {
@@ -93,8 +93,8 @@ export const memos: Memo[] = [
         sentenceIds: ['T4'],
         question: 'comparison',
         explanation: {
-          en: 'The shelf positions differ, so we cannot tell whether the sales gap comes from the design or from the shelf position.',
-          ja: '棚の位置がそろっておらず、売れた差がデザインの効果か棚の位置の効果か区別できません。',
+          en: 'B got the better shelf. Was it the design or the shelf that sold it? There is no way to tell.',
+          ja: 'B 案だけ目立つ棚に置かれています。売れたのはデザインのおかげなのか、棚の位置のおかげなのか、区別できません。',
         },
       },
       {
@@ -102,14 +102,14 @@ export const memos: Memo[] = [
         sentenceIds: ['T3'],
         question: 'trials',
         explanation: {
-          en: 'It was done only once, at one store for one week. Coincidence cannot be ruled out.',
-          ja: '1 店舗・1 週間の 1 回だけです。偶然の可能性を排除できません。',
+          en: 'Just one store for one week — that could easily be luck.',
+          ja: '1 店舗で 1 週間、1 回きりです。たまたまの可能性が十分あります。',
         },
       },
     ],
     note: {
-      en: 'T1, T5 and T6 have no problem in themselves. However, the conclusion in T6 inherits the problems above. Note also that T5 is a result under conditions where the shelf positions differed.',
-      ja: 'T1・T5・T6 は文自体には問題がありません。ただし T6 の結論は、上記の問題を引き継いでいます。T5 も、棚の位置が違う条件での結果である点に注意が必要です。',
+      en: 'T1, T5 and T6 are fine on their own. But the decision in T6 rests on all the weak points above, and T5 is a result from unequal shelf positions.',
+      ja: 'T1・T5・T6 は、文そのものに問題はありません。ただし T6 の決定は上の弱点をすべて抱えたままですし、T5 も棚の位置がそろっていない条件での結果です。',
     },
   },
 ];

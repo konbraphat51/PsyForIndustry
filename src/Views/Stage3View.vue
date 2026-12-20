@@ -12,7 +12,6 @@ const memoIdx = ref(0);
 const memo = computed<Memo>(() => memos[memoIdx.value]);
 const open = ref<string | null>(null); // sentence currently being tagged
 
-const icon: Record<Question, string> = { comparison: '⇄', target: '◎', metric: '▤', trials: '×N' };
 const tagsOf = (m: Memo) => (progress.stage3.tags[m.id] ??= {});
 const checked = computed(() => !!progress.stage3.checked[memo.value.id]);
 const tags = computed(() => progress.stage3.tags[memo.value.id] ?? {});
@@ -61,7 +60,7 @@ const allChecked = computed(() => memos.every((m) => progress.stage3.checked[m.i
       </button>
 
       <div v-if="open === s.id && !checked" class="tagrow">
-        <button v-for="q in QUESTIONS" :key="q" class="choice" :aria-pressed="tags[s.id]?.includes(q)" @click="toggleTag(s.id, q)">{{ icon[q] }} {{ t(`question.${q}`) }}</button>
+        <button v-for="q in QUESTIONS" :key="q" class="choice" :aria-pressed="tags[s.id]?.includes(q)" @click="toggleTag(s.id, q)">{{ t(`question.${q}`) }}</button>
       </div>
 
       <div v-if="checked" class="verdict">

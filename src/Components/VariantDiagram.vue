@@ -1,23 +1,35 @@
-<!-- Schematic picture and caption of one variant. -->
+<!-- Picture and caption of one variant, drawn with the scene that matches the case. -->
 <script setup lang="ts">
+import type { Component } from 'vue';
+import type { CaseScene } from '../Types';
 import { t } from '../I18n/Translate';
+import AdHeadlineScene from './Scenes/AdHeadlineScene.vue';
+import ButtonColorScene from './Scenes/ButtonColorScene.vue';
+import EmailSubjectScene from './Scenes/EmailSubjectScene.vue';
+import FormFieldsScene from './Scenes/FormFieldsScene.vue';
+import PopupScene from './Scenes/PopupScene.vue';
 
-defineProps<{ label: 'A' | 'B'; text: string }>();
+defineProps<{ scene: CaseScene; label: 'A' | 'B'; name: string; text: string }>();
+
+const scenes: Record<CaseScene, Component> = {
+  adHeadline: AdHeadlineScene,
+  buttonColor: ButtonColorScene,
+  emailSubject: EmailSubjectScene,
+  formFields: FormFieldsScene,
+  popup: PopupScene,
+};
 </script>
 
 <template>
   <figure class="v">
-    <svg viewBox="0 0 120 70" role="img" :aria-label="t('variant.diagram', { variant: t(`variant.${label}`) })">
-      <rect x="2" y="2" width="116" height="66" rx="8" fill="#fff" stroke="#1f5fbf" stroke-width="2" />
-      <circle cx="22" cy="22" r="13" :fill="label === 'A' ? '#1f5fbf' : '#b45309'" />
-      <text x="22" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">{{ label }}</text>
-      <rect x="44" y="14" width="64" height="7" rx="3" fill="#cfd6df" />
-      <rect x="44" y="27" :width="label === 'A' ? 40 : 58" height="7" rx="3" fill="#cfd6df" />
-      <rect x="14" y="46" :width="label === 'A' ? 50 : 78" height="12" rx="4" :fill="label === 'A' ? '#1f5fbf' : '#b45309'" />
+    <div class="head">
+      <span class="tag" :class="label">{{ label }}</span>
+      <strong>{{ name }}</strong>
+    </div>
+    <svg viewBox="0 0 200 110" role="img" :aria-label="t('variant.diagram', { variant: t(`variant.${label}`) })">
+      <component :is="scenes[scene]" :variant="label" />
     </svg>
-    <figcaption>
-      <strong>{{ t(`variant.${label}`) }}</strong>{{ t('punct.colon') }}{{ text }}
-    </figcaption>
+    <figcaption>{{ text }}</figcaption>
   </figure>
 </template>
 
@@ -26,12 +38,32 @@ defineProps<{ label: 'A' | 'B'; text: string }>();
   margin: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 8px;
+  padding: 10px;
   background: var(--surface);
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 700;
+  background: #1f5fbf;
+}
+.tag.B {
+  background: #b45309;
 }
 svg {
   width: 100%;
-  max-width: 200px;
+  max-width: 240px;
   display: block;
   margin: 0 auto 6px;
 }

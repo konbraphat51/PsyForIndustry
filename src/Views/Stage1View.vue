@@ -30,8 +30,16 @@ onMounted(async () => {
 const current = computed(() => cases[idx.value]);
 const finished = computed(() => idx.value >= cases.length);
 const canSubmit = computed(() => winner.value !== null && confidence.value !== null);
-const label = (w: Winner) => t(`variant.${w}`);
+// Winner label with the variant's short name, e.g. "A: The usual ad".
+const label = (w: Winner) => {
+  const c = current.value;
+  if (w === 'none' || !c) return t(`variant.${w}`);
+  return `${t(`variant.${w}`)}${t('punct.colon')}${localize(w === 'A' ? c.nameA : c.nameB)}`;
+};
 const signed = (n: number) => `${n > 0 ? '+' : ''}${Math.round(n * 10) / 10}%`;
+// Plain-language reading of a B-vs-A change, e.g. "B is 5% higher than A".
+const describeEffect = (n: number) => (n > 0 ? t('stage1.effect.up', { value: n }) : n < 0 ? t('stage1.effect.down', { value: -n }) : t('stage1.effect.same'));
+const metric = computed(() => (current.value ? localize(current.value.metric) : ''));
 
 function submit() {
   if (!current.value || !canSubmit.value) return;
@@ -64,6 +72,7 @@ const f1 = (n: number) => n.toFixed(1);
 
 <template>
   <h1>{{ t('stage1.title') }}</h1>
+  <p v-if="!finished">{{ t('stage1.intro') }}</p>
 
   <template v-if="!finished && current">
     <p class="muted">{{ t('stage1.caseCount', { n: idx + 1, total: cases.length }) }}</p>
@@ -73,23 +82,27 @@ const f1 = (n: number) => n.toFixed(1);
         <DummyBadge v-if="!current.verified" />
         <span v-else class="badge real">{{ t('badge.real') }}</span>
       </h2>
-      <p class="muted">{{ t('stage1.metric', { metric: localize(current.metric) }) }}</p>
+      <p>{{ localize(current.context) }}</p>
       <div class="grid2 stack">
-        <VariantDiagram label="A" :text="localize(current.variantA)" />
-        <VariantDiagram label="B" :text="localize(current.variantB)" />
+        <VariantDiagram :scene="current.scene" label="A" :name="localize(current.nameA)" :text="localize(current.variantA)" />
+        <VariantDiagram :scene="current.scene" label="B" :name="localize(current.nameB)" :text="localize(current.variantB)" />
       </div>
+      <p class="lookat">{{ t('stage1.lookAt', { metric }) }}</p>
     </div>
 
     <div v-if="!revealed" class="card">
-      <h3>{{ t('stage1.q1') }}</h3>
+      <h3 style="margin-top: 0">{{ t('stage1.q1', { metric }) }}</h3>
       <div class="row">
         <button v-for="w in ['A', 'B', 'none'] as Winner[]" :key="w" class="choice" :aria-pressed="winner === w" @click="winner = w">{{ label(w) }}</button>
       </div>
-      <h3>{{ t('stage1.q2') }}</h3>
-      <input v-model.number="effect" type="range" :min="SLIDER_MIN" :max="SLIDER_MAX" step="1" :aria-label="t('stage1.q2.aria')" />
+      <h3>{{ t('stage1.q2', { metric }) }}</h3>
+      <p class="readout" aria-live="polite">
+        <strong>{{ signed(effect) }}</strong>{{ t('punct.colon') }}{{ describeEffect(effect) }}
+      </p>
+      <input v-model.number="effect" type="range" :min="SLIDER_MIN" :max="SLIDER_MAX" step="1" :aria-label="t('stage1.q2.aria')" :aria-valuetext="describeEffect(effect)" />
       <div class="row" style="justify-content: space-between">
-        <span class="muted">{{ SLIDER_MIN }}%</span><strong>{{ signed(effect) }}</strong
-        ><span class="muted">+{{ SLIDER_MAX }}%</span>
+        <span class="muted">{{ t('stage1.slider.less', { value: SLIDER_MIN }) }}</span>
+        <span class="muted">{{ t('stage1.slider.more', { value: SLIDER_MAX }) }}</span>
       </div>
       <h3>{{ t('stage1.q3') }}</h3>
       <div class="row">
@@ -141,6 +154,7 @@ const f1 = (n: number) => n.toFixed(1);
   <template v-else>
     <div class="card">
       <h2 style="margin-top: 0">{{ t('stage1.compare.title') }} <SimulatedNote /></h2>
+      <p class="muted">{{ t('stage1.compare.note') }}</p>
       <table>
         <tbody>
           <tr>
@@ -179,3 +193,14 @@ const f1 = (n: number) => n.toFixed(1);
     </div>
   </template>
 </template>
+
+<style scoped>
+.lookat {
+  margin: 10px 0 0;
+  font-weight: 700;
+}
+.readout {
+  margin: 0;
+  font-size: 1.05rem;
+}
+</style>
