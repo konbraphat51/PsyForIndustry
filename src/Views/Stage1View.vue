@@ -9,7 +9,6 @@ import { progress, resetStage } from '../Store/Progress';
 import { localize } from '../I18n/LocalizedText';
 import { t } from '../I18n/Translate';
 import type { Confidence, Prediction, Winner } from '../Types';
-import DummyBadge from '../Components/DummyBadge.vue';
 import SimulatedNote from '../Components/SimulatedNote.vue';
 import SourceList from '../Components/SourceList.vue';
 import VariantDiagram from '../Components/VariantDiagram.vue';
@@ -79,8 +78,7 @@ const f1 = (n: number) => n.toFixed(1);
     <div class="card">
       <h2 style="margin-top: 0">
         {{ localize(current.title) }}
-        <DummyBadge v-if="!current.verified" />
-        <span v-else class="badge real">{{ t('badge.real') }}</span>
+        <span class="badge real">{{ t('badge.real') }}</span>
       </h2>
       <p>{{ localize(current.context) }}</p>
       <div class="grid2 stack">
@@ -145,8 +143,7 @@ const f1 = (n: number) => n.toFixed(1);
       </table>
       <p class="muted">{{ t('stage1.crowdNote') }}</p>
       <p>{{ localize(current.story) }}</p>
-      <SourceList v-if="current.source" :items="[current.source]" />
-      <p v-else class="muted">{{ t('stage1.noSource') }}</p>
+      <SourceList :items="[current.source]" />
       <button class="primary" @click="next">{{ idx + 1 < cases.length ? t('stage1.nextCase') : t('stage1.seeResults') }}</button>
     </div>
   </template>

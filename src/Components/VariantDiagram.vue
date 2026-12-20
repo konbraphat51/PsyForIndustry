@@ -4,19 +4,19 @@ import type { Component } from 'vue';
 import type { CaseScene } from '../Types';
 import { t } from '../I18n/Translate';
 import AdHeadlineScene from './Scenes/AdHeadlineScene.vue';
-import ButtonColorScene from './Scenes/ButtonColorScene.vue';
-import EmailSubjectScene from './Scenes/EmailSubjectScene.vue';
-import FormFieldsScene from './Scenes/FormFieldsScene.vue';
-import PopupScene from './Scenes/PopupScene.vue';
+import AdColorScene from './Scenes/AdColorScene.vue';
+import AppBannerScene from './Scenes/AppBannerScene.vue';
+import NewTabScene from './Scenes/NewTabScene.vue';
+import ResultCountScene from './Scenes/ResultCountScene.vue';
 
 defineProps<{ scene: CaseScene; label: 'A' | 'B'; name: string; text: string }>();
 
 const scenes: Record<CaseScene, Component> = {
   adHeadline: AdHeadlineScene,
-  buttonColor: ButtonColorScene,
-  emailSubject: EmailSubjectScene,
-  formFields: FormFieldsScene,
-  popup: PopupScene,
+  adColor: AdColorScene,
+  resultCount: ResultCountScene,
+  newTab: NewTabScene,
+  appBanner: AppBannerScene,
 };
 </script>
 

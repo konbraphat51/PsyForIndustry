@@ -7,7 +7,7 @@ export type Winner = 'A' | 'B' | 'none';
 export type Confidence = 1 | 2 | 3;
 
 /** Which picture is drawn for the two variants of a case. */
-export type CaseScene = 'adHeadline' | 'buttonColor' | 'emailSubject' | 'formFields' | 'popup';
+export type CaseScene = 'adHeadline' | 'adColor' | 'resultCount' | 'newTab' | 'appBanner';
 
 /** One case of the Stage 1 prediction game. */
 export type Case = {
@@ -23,8 +23,7 @@ export type Case = {
   winner: Winner;
   effectPct: number; // B relative to A
   story: LocalizedText; // reveal text
-  source: string | null; // citation; null if dummy
-  verified: boolean; // false = dummy for demo
+  source: string; // citation of the published result
 };
 
 /** A single participant's prediction for a case. */
