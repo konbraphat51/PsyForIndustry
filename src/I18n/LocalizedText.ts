@@ -1,4 +1,4 @@
-// Text that carries both languages, used by content data (cases, memos, design pairs).
+// Text that carries both languages, used by content data (cases, real cases, design pairs).
 import { locale, type Locale } from './Locale';
 
 /** One string per supported language. */

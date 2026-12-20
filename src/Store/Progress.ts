@@ -2,8 +2,9 @@
 
 import { reactive, watch } from 'vue';
 import { STORAGE_KEY } from '../Config';
-import type { Prediction, Question } from '../Types';
+import type { Prediction } from '../Types';
 import type { SwapTrial } from '../Logic/Stage2';
+import type { Stage3Answer } from '../Logic/Stage3';
 
 /** Everything the participant has done, persisted in localStorage. */
 export type Progress = {
@@ -16,10 +17,7 @@ export type Progress = {
     phase: 'intro' | 1 | 2 | 3 | 'reveal';
     aborted: boolean;
   };
-  stage3: {
-    tags: Record<string, Record<string, Question[]>>;
-    checked: Record<string, boolean>;
-  };
+  stage3: { answers: Record<string, Stage3Answer> }; // keyed by case id
 };
 
 /** Creates a blank progress object. */
@@ -27,7 +25,7 @@ export function createEmptyProgress(): Progress {
   return {
     stage1: { answers: {} },
     stage2: { choices: {}, plan: null, reasons: {}, noticed: {}, phase: 'intro', aborted: false },
-    stage3: { tags: {}, checked: {} },
+    stage3: { answers: {} },
   };
 }
 
@@ -41,7 +39,8 @@ function loadProgress(): Progress {
       return {
         stage1: { ...base.stage1, ...parsed.stage1 },
         stage2: { ...base.stage2, ...parsed.stage2 },
-        stage3: { ...base.stage3, ...parsed.stage3 },
+        // Saves from the old memo-tagging stage 3 have no `answers`; drop them.
+        stage3: parsed.stage3?.answers ? { ...base.stage3, ...parsed.stage3 } : base.stage3,
       };
     }
   } catch {

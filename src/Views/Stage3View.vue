@@ -1,142 +1,102 @@
-<!-- Stage 3: tag the flawed sentences of decision memos with the four questions, then grade. -->
+<!-- Stage 3: ask questions about a real, disguised decision memo, decide, then see what happened and the real case. -->
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import { memos } from '../Data/Memos';
-import { scoreMemo } from '../Logic/DebugScore';
+import { computed, nextTick, ref } from 'vue';
+import { realCases } from '../Data/RealCases';
+import { countRemainingTickets, createStage3Answer, openQuestion, type Stage3Answer } from '../Logic/Stage3';
 import { progress } from '../Store/Progress';
 import { localize } from '../I18n/LocalizedText';
 import { t } from '../I18n/Translate';
-import { QUESTIONS, type Memo, type Question } from '../Types';
+import type { Confidence, RealCase } from '../Types';
+import CaseBriefing from '../Components/Stage3/CaseBriefing.vue';
+import QuestionBoard from '../Components/Stage3/QuestionBoard.vue';
+import DecisionForm from '../Components/Stage3/DecisionForm.vue';
+import OutcomeColumns from '../Components/Stage3/OutcomeColumns.vue';
+import CaseReveal from '../Components/Stage3/CaseReveal.vue';
 
-const memoIdx = ref(0);
-const memo = computed<Memo>(() => memos[memoIdx.value]);
-const open = ref<string | null>(null); // sentence currently being tagged
+const isDone = (c: RealCase) => progress.stage3.answers[c.id]?.phase === 'reveal';
+const firstOpen = realCases.findIndex((c) => !isDone(c));
+const caseIdx = ref(firstOpen < 0 ? 0 : firstOpen);
 
-const tagsOf = (m: Memo) => (progress.stage3.tags[m.id] ??= {});
-const checked = computed(() => !!progress.stage3.checked[memo.value.id]);
-const tags = computed(() => progress.stage3.tags[memo.value.id] ?? {});
-const result = computed(() => scoreMemo(memo.value, tags.value));
+const current = computed<RealCase>(() => realCases[caseIdx.value]);
+const answer = computed<Stage3Answer>(() => progress.stage3.answers[current.value.id] ?? createStage3Answer());
+const phase = computed(() => answer.value.phase);
+const allDone = computed(() => realCases.every(isDone));
 
-function toggleTag(sid: string, q: Question) {
-  if (checked.value) return;
-  const memoTags = tagsOf(memo.value);
-  const cur = memoTags[sid] ?? [];
-  const next = cur.includes(q) ? cur.filter((x) => x !== q) : [...cur, q];
-  if (next.length) memoTags[sid] = next;
-  else delete memoTags[sid];
+/** Saves a change to the current case's answer. */
+function updateAnswer(patch: Partial<Stage3Answer>) {
+  progress.stage3.answers[current.value.id] = { ...answer.value, ...patch };
 }
-function check() {
-  progress.stage3.checked[memo.value.id] = true;
-  open.value = null;
+
+/** Moves keyboard focus to a section heading once it is rendered. */
+async function focusHeading(id: string) {
+  await nextTick();
+  document.getElementById(id)?.focus();
+}
+
+function start() {
+  updateAnswer({ phase: 'questions' });
+  focusHeading('s3-questions');
+}
+function open(questionId: string) {
+  const openedIds = openQuestion(current.value, answer.value.openedIds, questionId);
+  // Running out of tickets unlocks the decision without moving focus away from the answer just opened.
+  updateAnswer({ openedIds, phase: countRemainingTickets(current.value, openedIds) === 0 ? 'decision' : 'questions' });
+}
+function proceed() {
+  updateAnswer({ phase: 'decision' });
+  focusHeading('s3-decision');
+}
+function decide(decisionId: string, confidence: Confidence) {
+  updateAnswer({ decisionId, confidence, phase: 'outcome' });
+  focusHeading('s3-outcome');
+}
+function reveal() {
+  updateAnswer({ phase: 'reveal' });
+  focusHeading('s3-reveal');
 }
 function retry() {
-  delete progress.stage3.tags[memo.value.id];
-  delete progress.stage3.checked[memo.value.id];
+  delete progress.stage3.answers[current.value.id];
 }
-function switchMemo(i: number) {
-  memoIdx.value = i;
-  open.value = null;
+function switchCase(i: number) {
+  caseIdx.value = i;
 }
-const bugsOn = (sid: string) => memo.value.bugs.filter((b) => b.sentenceIds.includes(sid));
-const pct = (n: number) => `${Math.round(n * 100)}%`;
-const allChecked = computed(() => memos.every((m) => progress.stage3.checked[m.id]));
 </script>
 
 <template>
   <h1>{{ t('stage3.title') }}</h1>
-  <p v-html="t('stage3.intro.html')"></p>
+  <p>{{ t('stage3.intro') }}</p>
 
-  <div class="row" role="tablist">
-    <button v-for="(m, i) in memos" :key="m.id" role="tab" class="choice" :aria-selected="i === memoIdx" :aria-pressed="i === memoIdx" @click="switchMemo(i)">{{ m.level }} {{ localize(m.title) }}<span v-if="progress.stage3.checked[m.id]"> ✔</span></button>
+  <div class="row" role="group" :aria-label="t('stage3.caseTabs')">
+    <button v-for="(c, i) in realCases" :key="c.id" class="choice" :aria-pressed="i === caseIdx" @click="switchCase(i)">
+      {{ '☆'.repeat(c.difficulty) }} {{ localize(c.disguisedName) }}<span v-if="isDone(c)" class="muted"> {{ t('stage3.done') }}</span>
+    </button>
   </div>
 
-  <div class="card">
-    <h2 style="margin-top: 0">{{ localize(memo.title) }}</h2>
-    <div v-for="s in memo.sentences" :key="s.id" class="sent">
-      <button class="s-btn" :class="{ flagged: tags[s.id]?.length, active: open === s.id }" :aria-expanded="open === s.id" :disabled="checked" @click="open = open === s.id ? null : s.id">
-        <span class="sid">{{ s.id }}</span>
-        <span class="stext">{{ localize(s.text) }}</span>
-        <span v-if="tags[s.id]?.length" class="mine">{{ t('stage3.sentenceFlag', { tags: tags[s.id].map((q) => t(`question.${q}`)).join(' / ') }) }}</span>
-      </button>
+  <CaseBriefing :real-case="current" />
 
-      <div v-if="open === s.id && !checked" class="tagrow">
-        <button v-for="q in QUESTIONS" :key="q" class="choice" :aria-pressed="tags[s.id]?.includes(q)" @click="toggleTag(s.id, q)">{{ t(`question.${q}`) }}</button>
-      </div>
+  <p v-if="phase === 'briefing'">
+    <button class="primary" @click="start">{{ t('stage3.start') }}</button>
+  </p>
 
-      <div v-if="checked" class="verdict">
-        <template v-if="bugsOn(s.id).length">
-          <div v-for="b in bugsOn(s.id)" :key="b.id">
-            <span v-if="result.hitBugIds.includes(b.id)" class="ok">{{ t('stage3.hit', { question: t(`question.${b.question}`) }) }}</span>
-            <span v-else-if="result.partialBugIds.includes(b.id)" class="ng">{{ t('stage3.partial', { question: t(`question.${b.question}`) }) }}</span>
-            <span v-else class="ng">{{ t('stage3.missed', { question: t(`question.${b.question}`) }) }}</span>
-            <div class="muted">{{ localize(b.explanation) }}</div>
-          </div>
-        </template>
-        <div v-else-if="tags[s.id]?.length" class="ng">{{ t('stage3.falsePositive') }}</div>
-        <div v-else class="muted">{{ t('stage3.clean') }}</div>
-      </div>
+  <QuestionBoard v-if="phase === 'questions' || phase === 'decision'" :real-case="current" :opened-ids="answer.openedIds" :locked="phase === 'decision'" @open="open" @proceed="proceed" />
+
+  <DecisionForm v-if="phase === 'decision'" :key="current.id" :real-case="current" @submit="decide" />
+
+  <OutcomeColumns v-if="(phase === 'outcome' || phase === 'reveal') && answer.decisionId && answer.confidence" :real-case="current" :opened-ids="answer.openedIds" :decision-id="answer.decisionId" :confidence="answer.confidence" />
+
+  <p v-if="phase === 'outcome'">
+    <button class="primary" @click="reveal">{{ t('stage3.toReveal') }}</button>
+  </p>
+
+  <template v-if="phase === 'reveal'">
+    <CaseReveal :real-case="current" :opened-ids="answer.openedIds" />
+    <div class="row">
+      <button @click="retry">{{ t('stage3.retryCase') }}</button>
+      <button v-if="caseIdx + 1 < realCases.length" class="primary" @click="switchCase(caseIdx + 1)">{{ t('stage3.nextCase') }}</button>
     </div>
+  </template>
 
-    <p v-if="!checked">
-      <button class="primary" @click="check">{{ t('common.checkAnswer') }}</button>
-    </p>
-    <template v-else>
-      <h3>{{ t('stage3.result', { score: pct(result.score) }) }}</h3>
-      <ul class="muted">
-        <li>{{ t('stage3.counts', { hit: result.hitBugIds.length, bugs: memo.bugs.length, partial: result.partialBugIds.length, missed: result.missedBugIds.length, fp: result.falsePositives.length }) }}</li>
-      </ul>
-      <p>{{ localize(memo.note) }}</p>
-      <div class="row">
-        <button @click="retry">{{ t('stage3.retryMemo') }}</button>
-        <button v-if="memoIdx + 1 < memos.length" class="primary" @click="switchMemo(memoIdx + 1)">{{ t('stage3.nextMemo') }}</button>
-      </div>
-    </template>
-  </div>
-
-  <RouterLink v-if="allChecked" to="/summary" class="btn primary">{{ t('stage3.toSummary') }}</RouterLink>
+  <p v-if="allDone">
+    <RouterLink to="/summary" class="btn primary">{{ t('stage3.toSummary') }}</RouterLink>
+  </p>
 </template>
-
-<style scoped>
-.sent {
-  margin: 8px 0;
-}
-.s-btn {
-  width: 100%;
-  text-align: left;
-  justify-content: flex-start;
-  flex-wrap: wrap;
-  border-color: var(--border);
-  color: var(--text);
-  padding: 8px 12px;
-  height: auto;
-}
-.s-btn.flagged {
-  border-color: var(--warn);
-  background: #fff7e0;
-}
-.s-btn.active {
-  border-color: var(--primary);
-}
-.sid {
-  font-weight: 700;
-  color: var(--muted);
-}
-.stext {
-  flex: 1 1 200px;
-}
-.mine {
-  font-size: 0.85rem;
-  color: var(--warn);
-  font-weight: 700;
-}
-.tagrow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 8px 0 0 8px;
-}
-.verdict {
-  padding: 4px 0 0 12px;
-  font-size: 0.92rem;
-}
-</style>

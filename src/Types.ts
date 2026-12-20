@@ -33,7 +33,7 @@ export type Prediction = {
   confidence: Confidence;
 };
 
-/** The four questions to ask of any decision memo. */
+/** The four checks to run on any decision. */
 export const QUESTIONS = ['comparison', 'target', 'metric', 'trials'] as const;
 /** One of the four questions. */
 export type Question = (typeof QUESTIONS)[number];
@@ -78,25 +78,4 @@ export type RealCase = {
   hindsightFacts: HindsightFact[];
   maskedNames: MaskedName[];
   sources: string[];
-};
-
-/** A planted flaw: a question the memo fails to answer. */
-export type MemoBug = {
-  id: string;
-  sentenceIds: string[]; // the bug counts as found if the tag is on any of these
-  question: Question;
-  explanation: LocalizedText;
-};
-
-/** One sentence of a memo. */
-export type MemoSentence = { id: string; text: LocalizedText };
-
-/** A decision memo with planted bugs (Stage 3). */
-export type Memo = {
-  id: string;
-  title: LocalizedText;
-  level: string;
-  sentences: MemoSentence[];
-  bugs: MemoBug[];
-  note: LocalizedText; // extra commentary shown on reveal
 };

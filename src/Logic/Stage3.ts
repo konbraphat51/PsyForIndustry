@@ -1,6 +1,6 @@
 // Pure rules for Stage 3 (ask, then decide): question tickets and key-question counting. There is no right/wrong grading.
 
-import type { RealCase } from '../Types';
+import type { Confidence, RealCase } from '../Types';
 
 /** How many of a case's key questions the player opened. */
 export type KeyQuestionCount = { opened: number; total: number };
@@ -25,4 +25,20 @@ export function openQuestion(realCase: RealCase, openedIds: readonly string[], q
 export function countOpenedKeys(realCase: RealCase, openedIds: readonly string[]): KeyQuestionCount {
   const keys = realCase.questions.filter((q) => q.isKey);
   return { opened: keys.filter((q) => openedIds.includes(q.id)).length, total: keys.length };
+}
+
+/** The steps of one case, in order. */
+export type Stage3Phase = 'briefing' | 'questions' | 'decision' | 'outcome' | 'reveal';
+
+/** What the player has done in one case. */
+export type Stage3Answer = {
+  phase: Stage3Phase;
+  openedIds: string[];
+  decisionId: string | null;
+  confidence: Confidence | null;
+};
+
+/** A case that has not been started yet. */
+export function createStage3Answer(): Stage3Answer {
+  return { phase: 'briefing', openedIds: [], decisionId: null, confidence: null };
 }
