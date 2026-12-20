@@ -4,15 +4,15 @@
 
 ## Layers
 
-| Folder           | Responsibility                                                        |
-| ---------------- | --------------------------------------------------------------------- |
-| `src/Views`      | One page per route; only presentation and wiring                      |
-| `src/Components` | Small reusable pieces (badges, source list, mock UI, language switch) |
-| `src/Logic`      | Pure scoring functions, covered by Vitest                             |
-| `src/Crowd`      | `CrowdProvider` interface and the seeded `SimulatedCrowd`             |
-| `src/Data`       | Content: cases, memos, design pairs (bilingual)                       |
-| `src/Store`      | Reactive progress synced to localStorage                              |
-| `src/I18n`       | Current locale, message catalogs (`MessagesEn`, `MessagesJa`), `t()`  |
+| Folder           | Responsibility                                                                                                   |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `src/Views`      | One page per route; only presentation and wiring                                                                 |
+| `src/Components` | Small reusable pieces (badges, source list, mock UI, language switch); `Scenes/` holds the Stage 1 case pictures |
+| `src/Logic`      | Pure scoring functions, covered by Vitest                                                                        |
+| `src/Crowd`      | `CrowdProvider` interface and the seeded `SimulatedCrowd`                                                        |
+| `src/Data`       | Content: cases, memos, design pairs (bilingual)                                                                  |
+| `src/Store`      | Reactive progress synced to localStorage                                                                         |
+| `src/I18n`       | Current locale, message catalogs (`MessagesEn`, `MessagesJa`), `t()`                                             |
 
 ## Class diagram
 

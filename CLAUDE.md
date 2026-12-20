@@ -154,3 +154,4 @@ export default {
 - Domain keys such as `Question` ('comparison' | 'target' | 'metric' | 'trials') are English identifiers; their labels are translated.
 - Only the Bing case is real (`verified: true`, with citations); every other case is fictional and must keep the dummy badge.
 - Do not run Prettier on `CLAUDE.md` (it is synced from the Gist); it is in `.prettierignore`.
+- Wording policy (user decision, overrides `Docs/Order.md`): all UI and content text must be plain and casual, never jargon or show-off terms (no "debugging a memo", "metric", "crowd average"). Stage names: "Guessing quiz" / "Design preference test" / "Spot the weak points in a memo"; the four questions are phrased as checks ("Compared with what?", etc.). Every Stage 1 case explains the situation (`context`) before the variants and has a matching picture (`scene`).

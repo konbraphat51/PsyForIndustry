@@ -4,12 +4,12 @@
 
 Psy4Industry is a browser prototype of a recurring-education tool for working adults. It lets you try, in 5–10 minutes, three parts of a half-day workshop that builds the habit of checking cheaply and quickly whether something will sell or be easy to use.
 
-> **This is a prototype. All crowd figures are simulated.** Only one case (Bing ad headline) is real; the other cases are fictional and badged as demo data.
+> **This is a prototype. All figures about "other participants" are simulated.** Only one case (Bing ad headline) is real; the other cases are fictional and badged as demo data.
 
-- Stage 1: prediction game "Which one won?" (you vs. a simulated crowd of 30)
-- Stage 2: choice-blindness experiment "What you said vs. what you did"
-- Stage 3: debugging a decision memo with the four questions (comparison / target / metric / trials)
-- Summary: results, a printable four-questions card, JSON download, reset
+- Stage 1: guessing quiz "Which one won?" (you vs. 30 simulated participants)
+- Stage 2: design preference test (a choice-blindness experiment: what you say vs. what you do)
+- Stage 3: spot the weak points in internal memos with the 4 checks (compared with what? / tested on whom? / measured what? / how many times?)
+- Summary: results, a printable checklist, JSON download, reset
 
 The UI is in English by default and can be switched to Japanese from the header. There is no server, login or external communication; results are kept only in the browser's localStorage.
 
