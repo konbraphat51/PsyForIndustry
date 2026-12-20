@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import { EFFECT_IDS } from '../../Stage4/Dataset.ts';
 import { TARGET_IDS } from '../../Stage4/Targets.ts';
-import { COMPARISON_IDS, SIZE_IDS, type Plan } from '../../Stage4/Plan.ts';
+import { COMPARISON_IDS, SAMPLE_PER_GROUP, SIZE_IDS, type Plan, type SizeId } from '../../Stage4/Plan.ts';
 import { stage4Effects } from '../../Data/Stage4Effects';
 import { localize } from '../../I18n/LocalizedText';
 import { t } from '../../I18n/Translate';
@@ -17,8 +17,15 @@ const slots: { slot: Slot; cards: { id: string; label: () => string; hint?: () =
   { slot: 'effect', cards: EFFECT_IDS.map((id) => ({ id, label: () => localize(stage4Effects[id].name) })) },
   { slot: 'comparison', cards: COMPARISON_IDS.map((id) => ({ id, label: () => t(`stage4.comparison.${id}`), hint: () => t(`stage4.comparison.${id}.hint`) })) },
   { slot: 'target', cards: TARGET_IDS.map((id) => ({ id, label: () => t(`stage4.target.${id}`, { age: props.medianAge }) })) },
-  { slot: 'size', cards: SIZE_IDS.map((id) => ({ id, label: () => t(`stage4.size.${id}`), hint: () => t(`stage4.size.${id}.hint`) })) },
+  { slot: 'size', cards: SIZE_IDS.map((id) => ({ id, label: () => t(`stage4.size.${id}`, { n: SAMPLE_PER_GROUP }), hint: () => describeSize(id) })) },
 ];
+
+/** How a size choice collects people, worded for the chosen comparison (same venue, or one side per kind of venue). */
+function describeSize(id: SizeId): string {
+  const c = props.plan.comparison;
+  if (c === 'c1') return t(`stage4.size.${id}.hint.same`, { n: SAMPLE_PER_GROUP });
+  return t(`stage4.size.${id}.hint.split`, { n: SAMPLE_PER_GROUP, a: t(`stage4.comparison.${c}.treatmentSide`), b: t(`stage4.comparison.${c}.comparisonSide`) });
+}
 
 /** Selects a card in a slot. */
 function choose(slot: Slot, id: string) {

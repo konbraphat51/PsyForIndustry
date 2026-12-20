@@ -1,7 +1,7 @@
 // Display helpers for Stage 4: numbers with units, venue names and plan labels.
 
 import { EFFECT_UNITS, type EffectId, type ManyLabsDataset } from '../../Stage4/Dataset.ts';
-import type { Plan } from '../../Stage4/Plan.ts';
+import { SAMPLE_PER_GROUP, type Plan } from '../../Stage4/Plan.ts';
 import { stage4Effects } from '../../Data/Stage4Effects';
 import { localize } from '../../I18n/LocalizedText';
 import { t } from '../../I18n/Translate';
@@ -29,7 +29,7 @@ export function formatVenue(dataset: ManyLabsDataset, venue: number): string {
   });
 }
 
-/** One-sentence description of a plan, e.g. 'Test "Prepaid tickets". Same venue, split by lottery. Who: Everyone; 1 venue, 20 people per version.' */
+/** One-sentence description of a plan, e.g. 'Test "Prepaid tickets". Two groups split by lottery within the same venue. Who: Everyone; 20 per version from 1 venue.' */
 export function formatPlan(plan: Plan, medianAge: number): string {
-  return t('stage4.plan.sentence', { effect: localize(stage4Effects[plan.effect].name), comparison: t(`stage4.comparison.${plan.comparison}.short`), target: t(`stage4.target.${plan.target}`, { age: medianAge }), size: t(`stage4.size.${plan.size}`) });
+  return t('stage4.plan.sentence', { effect: localize(stage4Effects[plan.effect].name), comparison: t(`stage4.comparison.${plan.comparison}.short`), target: t(`stage4.target.${plan.target}`, { age: medianAge }), size: t(`stage4.size.${plan.size}`, { n: SAMPLE_PER_GROUP }) });
 }
