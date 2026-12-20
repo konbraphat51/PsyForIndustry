@@ -2,24 +2,23 @@
 
 [日本語版](CustomizingContent.ja.md)
 
-## Replacing the dummy cases (`src/Data/Cases.ts`)
+## Editing the quiz cases (`src/Data/Cases.ts`)
 
 Each element of `cases` is one Stage 1 case.
 
-| Field                   | Meaning                                                                                                                                |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                    | Unique id (also the key of the predefined crowd guesses)                                                                               |
-| `title`                 | The case as a question to the player (e.g. "Do longer ad headlines earn more?"), as `{ en, ja }`                                       |
-| `context`               | The situation (who tried what), without revealing the result, as `{ en, ja }`                                                          |
-| `scene`                 | Picture drawn for A and B (`adHeadline`, `buttonColor`, `emailSubject`, `formFields`, `popup`; components in `src/Components/Scenes/`) |
-| `nameA` / `nameB`       | Short names of the variants (shown on the pictures and answer buttons), as `{ en, ja }`                                                |
-| `variantA` / `variantB` | One-sentence descriptions of the variants, as `{ en, ja }`                                                                             |
-| `metric`                | What was compared, as a noun that fits "Which one won on {metric}?", as `{ en, ja }`                                                   |
-| `winner`                | `"A"`, `"B"` or `"none"`                                                                                                               |
-| `effectPct`             | Change of B relative to A (%); the slider range is ±20                                                                                 |
-| `story`                 | Explanation shown on the answer screen, as `{ en, ja }`                                                                                |
-| `source`                | Citation string; `null` for dummies                                                                                                    |
-| `verified`              | `true` for real cases; `false` shows the "Made-up example" badge                                                                       |
+| Field                   | Meaning                                                                                                                           |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                    | Unique id (also the key of the predefined crowd guesses)                                                                          |
+| `title`                 | The case as a question to the player (e.g. "Do longer ad headlines earn more?"), as `{ en, ja }`                                  |
+| `context`               | The situation (who tried what), without revealing the result, as `{ en, ja }`                                                     |
+| `scene`                 | Picture drawn for A and B (`adHeadline`, `adColor`, `resultCount`, `newTab`, `appBanner`; components in `src/Components/Scenes/`) |
+| `nameA` / `nameB`       | Short names of the variants (shown on the pictures and answer buttons), as `{ en, ja }`                                           |
+| `variantA` / `variantB` | One-sentence descriptions of the variants, as `{ en, ja }`                                                                        |
+| `metric`                | What was compared, as a noun that fits "Which one won on {metric}?", as `{ en, ja }`                                              |
+| `winner`                | `"A"`, `"B"` or `"none"`                                                                                                          |
+| `effectPct`             | Change of B relative to A (%); the slider range is ±20                                                                            |
+| `story`                 | Explanation shown on the answer screen, as `{ en, ja }`                                                                           |
+| `source`                | Citation of the published result (required)                                                                                       |
 
 1. Edit the element, or add or remove elements of the same shape.
 2. Keep `winner` and `effectPct` consistent (`"none"` means `effectPct` near 0).
@@ -28,7 +27,7 @@ Each element of `cases` is one Stage 1 case.
 
 Writing tips: use everyday words, explain the situation before the variants, and avoid jargon such as "metric" or "conversion".
 
-**Caution:** when adding a real case, always fill `source` and set `verified: true`. Do not invent results attributed to real company names.
+**Rule:** every case must be a real, published experiment. Take `winner`, `effectPct` and the facts in `story` from the source, and cite it in `source`. Do not add made-up cases or invent numbers; if the source gives no exact figure, say so in `story`.
 
 ## Other places
 

@@ -4,7 +4,7 @@
 
 Psy4Industry is a browser prototype of a recurring-education tool for working adults. It lets you try, in 5–10 minutes, three parts of a half-day workshop that builds the habit of checking cheaply and quickly whether something will sell or be easy to use.
 
-> **This is a prototype. All figures about "other participants" are simulated.** Only one case (Bing ad headline) is real; the other cases are fictional and badged as demo data.
+> **This is a prototype. All figures about "other participants" are simulated.** Every quiz case is a real, published experiment, with its source shown on the answer screen.
 
 - Stage 1: guessing quiz "Which one won?" (you vs. 30 simulated participants)
 - Stage 2: design preference test (a choice-blindness experiment: what you say vs. what you do)
@@ -61,6 +61,6 @@ If you rename the repository, change `VITE_BASE` in the workflow too. For a manu
 ## Documentation
 
 - [Architecture (class and sequence diagrams)](Docs/Architecture.md)
-- [Customizing content: replacing the dummy cases, memos and designs](Docs/CustomizingContent.md)
+- [Customizing content: editing the quiz cases, memos and designs](Docs/CustomizingContent.md)
 
 Each document also has a Japanese version (`*.ja.md`).
