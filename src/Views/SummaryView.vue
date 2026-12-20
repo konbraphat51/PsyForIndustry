@@ -6,8 +6,6 @@ import FourQuestionsCard from '../Components/FourQuestionsCard.vue';
 import { cases } from '../Data/Cases';
 import { realCases } from '../Data/RealCases';
 import { countOpenedKeys } from '../Logic/Stage3';
-import { methodComparisonCases } from '../Data/MethodComparison';
-import { formatPercent, judgeAll } from '../Logic/Stage4';
 import { calculateAbsError, calculateMean } from '../Logic/Stage1Score';
 import { scoreDetection } from '../Logic/Stage2';
 import { progress, resetAll } from '../Store/Progress';
@@ -32,31 +30,6 @@ const s3 = computed(() =>
     return { realCase: c, result: { decisionId: option.id, decision: option.label, confidence: a.confidence, keys: countOpenedKeys(c, a.openedIds), openedIds: a.openedIds } };
   }),
 );
-// Stage 4: the main case always has a row, the second round only once played; details only after the reveal.
-const s4 = computed(() =>
-  methodComparisonCases
-    .map((c, i) => {
-      const run = progress.stage4.runs[c.id];
-      const decision = run?.decision;
-      if (!run || run.phase !== 'reveal' || !decision) return { mcCase: c, isMain: i === 0, result: null };
-      const verdicts = judgeAll(c, run.criterion);
-      const decidedAt = c.estimates.find((e) => e.id === decision.estimateId);
-      return {
-        mcCase: c,
-        isMain: i === 0,
-        result: {
-          run,
-          criterionText: `${localize(c.criterionName)} ${formatPercent(run.criterion)}`,
-          bin: c.predictionBins?.find((b) => b.id === run.prediction) ?? null,
-          decidedAt: decidedAt ? localize(decidedAt.label) : '',
-          decision: localize(c.verdictLabels[decision.verdict]),
-          verdictList: c.estimates.map((e, j) => `${localize(e.label)} → ${localize(c.verdictLabels[verdicts[j]])}`).join(' / '),
-          verdictMap: Object.fromEntries(c.estimates.map((e, j) => [e.id, verdicts[j]])),
-        },
-      };
-    })
-    .filter((r) => r.isMain || r.result),
-);
 const f1 = (n: number) => n.toFixed(1);
 
 function download() {
@@ -67,7 +40,6 @@ function download() {
     stage1: s1.value && { meanAbsErrorPct: s1.value.meanError, winnersCorrect: s1.value.winners, total: cases.length, answers: progress.stage1.answers },
     stage2: s2.value && { ...s2.value, trials: progress.stage2.plan, noticed: progress.stage2.noticed },
     stage3: s3.value.filter((r) => r.result).map((r) => ({ caseId: r.realCase.id, decision: r.result!.decisionId, confidence: r.result!.confidence, keyQuestionsOpened: r.result!.keys.opened, keyQuestionsTotal: r.result!.keys.total, openedQuestions: r.result!.openedIds })),
-    stage4: s4.value.filter((r) => r.result).map((r) => ({ caseId: r.mcCase.id, criterionPct: r.result!.run.criterion, prediction: r.result!.run.prediction, decidedAt: r.result!.run.decision!.estimateId, decision: r.result!.run.decision!.verdict, verdicts: r.result!.verdictMap, reflection: r.mcCase.reflection ? r.result!.run.reflection : null })),
   };
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
   const a = document.createElement('a');
@@ -114,19 +86,6 @@ function reset() {
             {{ t('summary.incomplete') }} <RouterLink to="/stage3">{{ t('summary.doIt') }}</RouterLink>
           </td>
         </tr>
-        <tr v-for="row in s4" :key="row.mcCase.id">
-          <th>{{ t('summary.s4.label', { name: localize(row.result ? row.mcCase.realName : row.mcCase.disguisedName) }) }}</th>
-          <td v-if="row.result">
-            <div>{{ t('summary.s4.criterion', { value: row.result.criterionText }) }}</div>
-            <div v-if="row.result.bin">{{ t('summary.s4.prediction', { bin: localize(row.result.bin.label) }) }}</div>
-            <div>{{ t('summary.s4.decision', { method: row.result.decidedAt, verdict: row.result.decision }) }}</div>
-            <div>{{ t('summary.s4.verdicts', { list: row.result.verdictList }) }}</div>
-            <div v-if="row.mcCase.reflection" class="reflection">{{ t('summary.s4.reflection', { text: row.result.run.reflection.trim() || t('summary.s4.noReflection') }) }}</div>
-          </td>
-          <td v-else>
-            {{ t('summary.incomplete') }} <RouterLink to="/stage4">{{ t('summary.doIt') }}</RouterLink>
-          </td>
-        </tr>
       </tbody>
     </table>
   </div>
@@ -139,9 +98,3 @@ function reset() {
     <button class="quiet" @click="reset">{{ t('summary.reset') }}</button>
   </div>
 </template>
-
-<style scoped>
-.reflection {
-  white-space: pre-wrap;
-}
-</style>
