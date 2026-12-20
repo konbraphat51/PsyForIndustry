@@ -4,15 +4,15 @@
 
 ## レイヤー
 
-| フォルダ         | 責務                                                                                        |
-| ---------------- | ------------------------------------------------------------------------------------------- |
-| `src/Views`      | ルートごとのページ。表示と配線のみ                                                          |
-| `src/Components` | 再利用する小さな部品（バッジ、出典、モックUI、言語切替）。`Scenes/` はステージ 1 の事例の図 |
-| `src/Logic`      | 純粋な採点関数。Vitest でテスト                                                             |
-| `src/Crowd`      | `CrowdProvider` インターフェースと、事前定義の値を返す `PresetCrowd`                        |
-| `src/Data`       | 内容：事例・メモ・デザイン案（日英）                                                        |
-| `src/Store`      | localStorage と同期するリアクティブな進捗                                                   |
-| `src/I18n`       | 現在の言語、メッセージ（`MessagesEn`・`MessagesJa`）、`t()`                                 |
+| フォルダ         | 責務                                                                                                                         |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `src/Views`      | ルートごとのページ。表示と配線のみ                                                                                           |
+| `src/Components` | 再利用する小さな部品（バッジ、出典、モックUI、言語切替）。`Scenes/` はステージ 1 の事例の図、`Stage3/` はステージ 3 の各段階 |
+| `src/Logic`      | 純粋な採点・ルール関数。Vitest でテスト                                                                                      |
+| `src/Crowd`      | `CrowdProvider` インターフェースと、事前定義の値を返す `PresetCrowd`                                                         |
+| `src/Data`       | 内容：事例・ステージ 3 の実例・デザイン案（日英）                                                                            |
+| `src/Store`      | localStorage と同期するリアクティブな進捗                                                                                    |
+| `src/I18n`       | 現在の言語、メッセージ（`MessagesEn`・`MessagesJa`）、`t()`                                                                  |
 
 ## クラス図
 
@@ -31,7 +31,9 @@ classDiagram
   Stage1View ..> CrowdProvider
   Stage1View ..> Stage1Score
   Stage2View ..> Stage2
-  Stage3View ..> DebugScore
+  Stage3View ..> Stage3
+  Stage3View ..> RealCases
+  SummaryView ..> Stage3
   Stage1View ..> Progress
   Stage2View ..> Progress
   Stage3View ..> Progress
@@ -56,6 +58,30 @@ sequenceDiagram
   View-->>User: 種明かし（シミュレーションの検出率・出典）
   View->>Store: 各ステップを保存
 ```
+
+## シーケンス：ステージ 3（質問して判断する）
+
+```mermaid
+sequenceDiagram
+  actor User as 参加者
+  participant View as Stage3View
+  participant Logic as Stage3
+  participant Store as Progress
+  View-->>User: CaseBriefing：伏せ名・年代・メモ
+  User->>View: 「質問を始める」
+  loop 券を使い切るか「判断に進む」まで
+    User->>View: カードを開ける（QuestionBoard）
+    View->>Logic: openQuestion(case, openedIds, id)
+    View->>Store: openedIds と段階を保存
+  end
+  User->>View: 判断と自信度を選ぶ（DecisionForm）
+  View-->>User: OutcomeColumns：判断時点で得た情報と、後から分かったこと、フィードバック
+  User->>View: 「種明かしを見る」
+  View->>Logic: countOpenedKeys(case, openedIds)
+  View-->>User: CaseReveal：実名・伏せた名前・鍵の質問・関係する問い・出典
+```
+
+事例ごとの段階（`briefing` → `questions` → `decision` → `outcome` → `reveal`）は `progress.stage3.answers[caseId]` に保存します。まとめには種明かし後の事例だけを出すので、実名がネタバレになることはありません。
 
 ## 多言語化
 

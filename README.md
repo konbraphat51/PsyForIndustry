@@ -2,13 +2,13 @@
 
 [日本語版 (README.ja.md)](README.ja.md)
 
-Psy4Industry is a browser prototype of a recurring-education tool for working adults. It lets you try, in 5–10 minutes, three parts of a half-day workshop that builds the habit of checking cheaply and quickly whether something will sell or be easy to use.
+Psy4Industry is a browser prototype of a recurring-education tool for working adults. It lets you try, in 10–15 minutes, three parts of a half-day workshop that builds the habit of checking cheaply and quickly whether something will sell or be easy to use.
 
-> **This is a prototype. All figures about "other participants" are simulated.** Every quiz case is a real, published experiment, with its source shown on the answer screen.
+> **This is a prototype. All figures about "other participants" are simulated.** Every quiz case and every Stage 3 case is real and published, with its sources shown on screen.
 
 - Stage 1: guessing quiz "Which one won?" (you vs. 30 simulated participants)
 - Stage 2: design preference test (a choice-blindness experiment: what you say vs. what you do)
-- Stage 3: spot the weak points in internal memos with the 4 checks (compared with what? / tested on whom? / measured what? / how many times?)
+- Stage 3: ask, then decide. Read a memo from a real past decision under a disguised name, spend 3 question tickets to uncover what it leaves out, decide, then see what really happened and the real case. The reveal links each question to the 4 checks (compared with what? / tested on whom? / measured what? / how many times?)
 - Summary: results, a printable checklist, JSON download, reset
 
 The UI is in English by default and can be switched to Japanese from the header. There is no server, login or external communication; results are kept only in the browser's localStorage.
@@ -61,6 +61,6 @@ If you rename the repository, change `VITE_BASE` in the workflow too. For a manu
 ## Documentation
 
 - [Architecture (class and sequence diagrams)](Docs/Architecture.md)
-- [Customizing content: editing the quiz cases, memos and designs](Docs/CustomizingContent.md)
+- [Customizing content: editing the quiz cases, Stage 3 cases and designs](Docs/CustomizingContent.md)
 
 Each document also has a Japanese version (`*.ja.md`).

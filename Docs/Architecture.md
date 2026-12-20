@@ -4,15 +4,15 @@
 
 ## Layers
 
-| Folder           | Responsibility                                                                                                   |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `src/Views`      | One page per route; only presentation and wiring                                                                 |
-| `src/Components` | Small reusable pieces (badges, source list, mock UI, language switch); `Scenes/` holds the Stage 1 case pictures |
-| `src/Logic`      | Pure scoring functions, covered by Vitest                                                                        |
-| `src/Crowd`      | `CrowdProvider` interface and the predefined-value `PresetCrowd`                                                 |
-| `src/Data`       | Content: cases, memos, design pairs (bilingual)                                                                  |
-| `src/Store`      | Reactive progress synced to localStorage                                                                         |
-| `src/I18n`       | Current locale, message catalogs (`MessagesEn`, `MessagesJa`), `t()`                                             |
+| Folder           | Responsibility                                                                                                                                 |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/Views`      | One page per route; only presentation and wiring                                                                                               |
+| `src/Components` | Small reusable pieces (badges, source list, mock UI, language switch); `Scenes/` holds the Stage 1 case pictures, `Stage3/` the Stage 3 phases |
+| `src/Logic`      | Pure scoring and rule functions, covered by Vitest                                                                                             |
+| `src/Crowd`      | `CrowdProvider` interface and the predefined-value `PresetCrowd`                                                                               |
+| `src/Data`       | Content: cases, Stage 3 real cases, design pairs (bilingual)                                                                                   |
+| `src/Store`      | Reactive progress synced to localStorage                                                                                                       |
+| `src/I18n`       | Current locale, message catalogs (`MessagesEn`, `MessagesJa`), `t()`                                                                           |
 
 ## Class diagram
 
@@ -38,9 +38,14 @@ classDiagram
     +planSwaps()
     +scoreDetection()
   }
-  class DebugScore {
-    +scoreMemo()
-    +combineScores()
+  class Stage3 {
+    +countRemainingTickets()
+    +canOpenQuestion()
+    +openQuestion()
+    +countOpenedKeys()
+  }
+  class RealCases {
+    +realCases RealCase[]
   }
   class Progress {
     +progress reactive
@@ -57,7 +62,9 @@ classDiagram
   Stage1View ..> CrowdProvider
   Stage1View ..> Stage1Score
   Stage2View ..> Stage2
-  Stage3View ..> DebugScore
+  Stage3View ..> Stage3
+  Stage3View ..> RealCases
+  SummaryView ..> Stage3
   Stage1View ..> Progress
   Stage2View ..> Progress
   Stage3View ..> Progress
@@ -98,6 +105,30 @@ sequenceDiagram
   View-->>User: reveal with simulated detection rate and sources
   View->>Store: every step is persisted
 ```
+
+## Sequence: Stage 3 (ask, then decide)
+
+```mermaid
+sequenceDiagram
+  actor User
+  participant View as Stage3View
+  participant Logic as Stage3
+  participant Store as Progress
+  View-->>User: CaseBriefing: disguised name, era, memo
+  User->>View: "Start asking"
+  loop until tickets run out or "Go on to decide"
+    User->>View: open a card (QuestionBoard)
+    View->>Logic: openQuestion(case, openedIds, id)
+    View->>Store: save openedIds and phase
+  end
+  User->>View: choose a decision and confidence (DecisionForm)
+  View-->>User: OutcomeColumns: what you knew vs. what came out later, feedback
+  User->>View: "Reveal the real case"
+  View->>Logic: countOpenedKeys(case, openedIds)
+  View-->>User: CaseReveal: real name, hidden names, key questions, checks, sources
+```
+
+Each case's phase (`briefing` → `questions` → `decision` → `outcome` → `reveal`) is saved in `progress.stage3.answers[caseId]`. The summary shows a case only after its reveal, so it never spoils a real name.
 
 ## Localization
 

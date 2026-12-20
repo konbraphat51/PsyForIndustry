@@ -33,13 +33,46 @@ Writing tips: use everyday words, explain the situation before the variants, and
 
 - Tool name: `src/Config.ts`; all UI text: `src/I18n/Messages*.ts`
 - Predefined guesses of the "other participants" (30 per case id): `src/Data/CrowdPresets.ts`
-- Memos (sentences, planted weak points, explanations): `src/Data/Memos.ts`
 - Stage 2 design pairs: `src/Data/DesignPairs.ts` (rendering in `src/Components/DesignMock.vue`)
 - Crowd aggregation: implement `CrowdProvider` (`src/Crowd/CrowdProvider.ts`) and switch it in `src/Crowd/CrowdFactory.ts`
 
-## Stage 3 scoring
+## Editing the Stage 3 cases (`src/Data/RealCases.ts`)
 
-- Each bug is judged per "sentence + question". The comparison bug of memo 1 may be tagged on S2 or S3.
-- A right sentence with a wrong question earns half credit.
-- Tags on sentences without a weak point are false alarms and lower the score.
-- Accuracy = (hits + 0.5 × partials) ÷ (bugs + false alarms).
+Each element of `realCases` is one Stage 3 case: a real, documented decision, played under a disguised name. The stage is driven only by this data, so adding a case needs no code change.
+
+| Field            | Meaning                                                                                                        |
+| ---------------- | -------------------------------------------------------------------------------------------------------------- |
+| `id`             | Unique id (key of the saved progress); must not hint at the real name                                          |
+| `difficulty`     | 1–3, shown as ☆                                                                                                |
+| `disguisedName`  | Name shown during play, as `{ en, ja }`                                                                        |
+| `realName`       | Real name, shown only in the reveal                                                                            |
+| `era`            | Time and place, e.g. "1930s, US presidential election"                                                         |
+| `memo`           | The plausible-looking decision memo                                                                            |
+| `decisionPrompt` | The question to the player, e.g. "You are the editor-in-chief. Do you print this prediction?"                  |
+| `questions`      | Exactly 6 question cards (see below)                                                                           |
+| `tickets`        | How many cards the player may open (3)                                                                         |
+| `options`        | Exactly 3 decisions, each with `label` and `feedback` (shown after deciding)                                   |
+| `outcome`        | What actually happened                                                                                         |
+| `hindsightFacts` | Facts not knowable at decision time, each with `text` and a page-level `source` (sources appear in the reveal) |
+| `maskedNames`    | Stand-ins used during play (`masked`, e.g. "Incumbent A") and the real names (`real`); listed in the reveal    |
+| `sources`        | Full citations                                                                                                 |
+
+Each question card (`CaseQuestion`):
+
+| Field              | Meaning                                                                                                           |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `label`            | The question on the card                                                                                          |
+| `availability`     | `"decision-time"` (a fact available then) or `"no-record"` (shown greyed out with "Not knowing is itself a clue") |
+| `answer`           | Shown once opened. For `"no-record"`, do not add guesses                                                          |
+| `isKey`            | A question that mattered most; the summary shows how many key cards were opened                                   |
+| `relatedQuestions` | The checks it **mainly** relates to (`comparison`, `target`, `metric`, `trials`); shown only in the reveal        |
+| `revealNote`       | Optional comment in the reveal (used for non-key cards)                                                           |
+| `source`           | Optional citation for the answer                                                                                  |
+
+**Rules:**
+
+- Use only facts from the cited sources; never invent facts or figures.
+- Nothing shown before the reveal (`disguisedName`, `era`, `memo`, `decisionPrompt`, card labels and answers, `options`, `outcome`, hindsight `text`, `maskedNames.masked`) may contain the real name or a proper noun that gives it away (people, companies, publications, paper authors). Replace them with stand-ins and list them in `maskedNames`.
+- Add the case's give-away words to `spoilers` in `src/Logic/Stage3.test.ts`; `pnpm test` fails if any appears before the reveal, or if a case has no entry.
+
+There is no right/wrong grading: the result screen and reveal only show how the decision relates to what happened.
